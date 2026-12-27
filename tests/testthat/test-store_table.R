@@ -115,3 +115,14 @@ test_that("wrong inputs give an error", {
     expect_error(store_table(example_data, "a", digits = digits), "digits")
   }
 })
+
+test_that("tables of data frames work without LaTeX packages", {
+  local_project()
+  store_table(data.frame(x = "one\ntwo"), "a")
+  expect_in_file("tables/a.tex", "\\providecommand{\\toprule}{\\hline}")
+  expect_in_file("tables/a.tex", "\\providecommand{\\makecell}")
+  store_table(example_data, "b")
+  expect_false(grepl("makecell", read("tables/b.tex"), fixed = TRUE))
+  store_table(knitr::kable(example_data, format = "latex", booktabs = TRUE), "c")
+  expect_false(grepl("providecommand", read("tables/c.tex"), fixed = TRUE))
+})

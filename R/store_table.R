@@ -3,20 +3,15 @@
 #' Saves a data frame or a finished table as LaTeX, HTML or CSV file.
 #'
 #' @details
-#' The type of the table is detected automatically:
+#' Only data frames and tibbles are formatted, using `digits`, `leading_zero`
+#' and `escape`. All other tables are already finished and exported unchanged.
 #'
-#' | Input | Exported as | Endings |
-#' |---|---|---|
-#' | data frame or tibble | simple table with horizontal lines | `.tex`, `.html`, `.csv` |
-#' | `kable()` or `kableExtra` | unchanged | format of the kable |
-#' | `modelsummary()` or `tinytable::tt()` | unchanged | `.tex`, `.html` |
-#' | `stargazer()` or other LaTeX or HTML code | unchanged | format of the code |
+#' Possible formats:
 #'
-#' **Data frames:** row names are used as first column, automatic row numbers
-#' are dropped. Use `\n` for a line break inside a cell or a column name.
-#'
-#' **Regressions:** create the table first, e.g. with `modelsummary()`, and pass
-#' the result (see the examples).
+#' * data frames and tibbles: `.tex`, `.html`, `.csv`
+#' * `modelsummary()` and `tinytable::tt()`: `.tex`, `.html`
+#' * `kable()`, `stargazer()` and other LaTeX or HTML code: `.tex` or `.html`,
+#'   depending on how the table was created
 #'
 #' @section Use in LaTeX:
 #' The file contains only the table. Add title and label in your document:
@@ -32,11 +27,12 @@
 #'
 #' If a finished table already has a title or label, use only `\input{}`.
 #'
-#' Required LaTeX packages:
+#' Use `\n` for a line break in a cell of a data frame.
 #'
-#' * data frames: `booktabs`, for line breaks also `makecell`
-#' * `modelsummary()`: `tabularray` and `xcolor`, for notes about significance
-#'   stars also `\usepackage[T1]{fontenc}`
+#' LaTeX packages:
+#'
+#' * data frames: none required, `booktabs` and `makecell` recommended
+#' * `modelsummary()`: `tabularray`, `xcolor`
 #'
 #' @section Versions:
 #' If `overwrite = FALSE` and the file already exists, the existing file is not
@@ -53,14 +49,13 @@
 #' @param name Name of the file. The ending (`.tex`, `.html` or `.csv`) sets the
 #'   format, without an ending the table is stored as `.tex`. Use `/` to create
 #'   a subfolder within `results/tables/`, e.g. `"chapter1/table1"`.
-#' @param digits Number of decimal places. Columns with only whole numbers are
-#'   shown without decimal places. Use `NULL` to export the numbers without
-#'   rounding. Only for data frames.
+#' @param digits Number of decimal places, or `NULL` for no rounding. Columns
+#'   with whole numbers are always shown without decimal places.
 #' @param leading_zero If `FALSE`, the zero in front of the decimal point is
-#'   removed (`.357` instead of `0.357`). Only for data frames.
+#'   removed (`.357` instead of `0.357`).
 #' @param escape If `TRUE`, special characters such as `%` and `&` are shown
 #'   correctly in LaTeX and HTML. Use `FALSE` if the table contains LaTeX code,
-#'   e.g. formulas. Only for data frames.
+#'   e.g. formulas.
 #' @param export If `TRUE`, the file is written. If `FALSE`, the table is only
 #'   shown. The default is set in [paperready_setup()].
 #' @param overwrite If `TRUE`, an existing file is overwritten. If `FALSE`, a
@@ -77,8 +72,12 @@
 #' # data frame
 #' store_table(mtcars, "cars")
 #'
-#' # other format and digits
-#' store_table(mtcars, "cars.csv", digits = 1)
+#' # other formats
+#' store_table(mtcars, "cars.html")
+#' store_table(mtcars, "cars.csv")
+#'
+#' # one decimal place, .5 instead of 0.5
+#' store_table(mtcars, "cars", digits = 1, leading_zero = FALSE)
 #'
 #' # in a subfolder
 #' store_table(mtcars, "chapter1/cars")
@@ -228,6 +227,7 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
         hint_latex_packages(type)
         # remove the empty line that kable adds at the top
         table = sub("^\n+", "", paste(table, collapse = "\n"))
+        if (!is_finished){table = add_latex_commands(table)}
       } else {
         table = html_page(table, add_lines = !is_finished)
       }

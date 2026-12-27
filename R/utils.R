@@ -40,14 +40,13 @@ hint_no_setup = function(){
   }
 }
 
-# inform user once which LaTeX packages the exported tables need (depends on the type of the table)
+# inform user once which LaTeX packages the exported tables need or should use (depends on the type of the table)
 hint_latex_packages = function(type){
 
   if (identical(get_setting("hints"), TRUE)){
     if (type == "data frame"){
       cli::cli_inform(c(
-        "i" = "To use the tables in LaTeX, add {.code \\usepackage{{booktabs}}} to your document.",
-        "i" = "If cells contain line breaks, also add {.code \\usepackage{{makecell}}}."),
+        "i" = "For better spacing and lines in LaTeX, add {.code \\usepackage{{booktabs}}} and {.code \\usepackage{{makecell}}} to your document (optional)."),
         .frequency = "once", .frequency_id = "paperready_latex_packages")
     } else if (type == "tinytable"){
       cli::cli_inform(c(
@@ -335,6 +334,22 @@ remove_table_environment = function(code){
   }
 
   code
+}
+
+# define the LaTeX commands of booktabs and makecell in case the packages are not loaded
+# \providecommand has no effect if the packages are loaded
+add_latex_commands = function(code){
+
+  commands = c(
+    "\\providecommand{\\toprule}{\\hline}",
+    "\\providecommand{\\midrule}{\\hline}",
+    "\\providecommand{\\bottomrule}{\\hline}")
+
+  if (grepl("\\makecell", code, fixed = TRUE)){
+    commands = c(commands, "\\providecommand{\\makecell}[2][c]{\\begin{tabular}[c]{@{}#1@{}}#2\\end{tabular}}")
+  }
+
+  paste(c(commands, code), collapse = "\n")
 }
 
 # complete HTML page around the table, needed for umlauts (and for the horizontal lines if add_lines = TRUE)

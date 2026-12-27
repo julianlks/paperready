@@ -22,16 +22,15 @@ store_table(
 format, without an ending the table is stored as \code{.tex}. Use \code{/} to create
 a subfolder within \verb{results/tables/}, e.g. \code{"chapter1/table1"}.}
 
-\item{digits}{Number of decimal places. Columns with only whole numbers are
-shown without decimal places. Use \code{NULL} to export the numbers without
-rounding. Only for data frames.}
+\item{digits}{Number of decimal places, or \code{NULL} for no rounding. Columns
+with whole numbers are always shown without decimal places.}
 
 \item{leading_zero}{If \code{FALSE}, the zero in front of the decimal point is
-removed (\code{.357} instead of \code{0.357}). Only for data frames.}
+removed (\code{.357} instead of \code{0.357}).}
 
 \item{escape}{If \code{TRUE}, special characters such as \verb{\%} and \code{&} are shown
 correctly in LaTeX and HTML. Use \code{FALSE} if the table contains LaTeX code,
-e.g. formulas. Only for data frames.}
+e.g. formulas.}
 
 \item{export}{If \code{TRUE}, the file is written. If \code{FALSE}, the table is only
 shown. The default is set in \code{\link[=paperready_setup]{paperready_setup()}}.}
@@ -49,20 +48,16 @@ No return value, called to store or show the table.
 Saves a data frame or a finished table as LaTeX, HTML or CSV file.
 }
 \details{
-The type of the table is detected automatically:\tabular{lll}{
-   Input \tab Exported as \tab Endings \cr
-   data frame or tibble \tab simple table with horizontal lines \tab \code{.tex}, \code{.html}, \code{.csv} \cr
-   \code{kable()} or \code{kableExtra} \tab unchanged \tab format of the kable \cr
-   \code{modelsummary()} or \code{tinytable::tt()} \tab unchanged \tab \code{.tex}, \code{.html} \cr
-   \code{stargazer()} or other LaTeX or HTML code \tab unchanged \tab format of the code \cr
+Only data frames and tibbles are formatted, using \code{digits}, \code{leading_zero}
+and \code{escape}. All other tables are already finished and exported unchanged.
+
+Possible formats:
+\itemize{
+\item data frames and tibbles: \code{.tex}, \code{.html}, \code{.csv}
+\item \code{modelsummary()} and \code{tinytable::tt()}: \code{.tex}, \code{.html}
+\item \code{kable()}, \code{stargazer()} and other LaTeX or HTML code: \code{.tex} or \code{.html},
+depending on how the table was created
 }
-
-
-\strong{Data frames:} row names are used as first column, automatic row numbers
-are dropped. Use \verb{\\n} for a line break inside a cell or a column name.
-
-\strong{Regressions:} create the table first, e.g. with \code{modelsummary()}, and pass
-the result (see the examples).
 }
 \section{Use in LaTeX}{
 
@@ -78,11 +73,12 @@ The file contains only the table. Add title and label in your document:
 
 If a finished table already has a title or label, use only \verb{\\input\{\}}.
 
-Required LaTeX packages:
+Use \verb{\\n} for a line break in a cell of a data frame.
+
+LaTeX packages:
 \itemize{
-\item data frames: \code{booktabs}, for line breaks also \code{makecell}
-\item \code{modelsummary()}: \code{tabularray} and \code{xcolor}, for notes about significance
-stars also \verb{\\usepackage[T1]\{fontenc\}}
+\item data frames: none required, \code{booktabs} and \code{makecell} recommended
+\item \code{modelsummary()}: \code{tabularray}, \code{xcolor}
 }
 }
 
@@ -105,8 +101,12 @@ The same applies to subfolders, e.g.
 # data frame
 store_table(mtcars, "cars")
 
-# other format and digits
-store_table(mtcars, "cars.csv", digits = 1)
+# other formats
+store_table(mtcars, "cars.html")
+store_table(mtcars, "cars.csv")
+
+# one decimal place, .5 instead of 0.5
+store_table(mtcars, "cars", digits = 1, leading_zero = FALSE)
 
 # in a subfolder
 store_table(mtcars, "chapter1/cars")
