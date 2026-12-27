@@ -41,6 +41,17 @@ hint_no_setup = function(){
   }
 }
 
+# inform user once which LaTeX packages the exported tables need
+hint_latex_packages = function(){
+
+  if (identical(get_setting("hints"), TRUE)){
+    cli::cli_inform(c(
+      "i" = "To use the tables in LaTeX, add {.code \\usepackage{{booktabs}}} to your document.",
+      "i" = "If cells contain line breaks, also add {.code \\usepackage{{makecell}}}."),
+      .frequency = "once", .frequency_id = "paperready_latex_packages")
+  }
+}
+
 # check if width and height settings are acceptable
 check_numeric = function(variable, name, call = parent.frame()){
 
@@ -61,12 +72,21 @@ draw_plot = function(plot){
   }
 }
 
-# check if name is in the right format 
-check_name = function(name, rm_spaces, call = parent.frame()){
-    if (!is.character(name)){
+# allowed file formats, the first one is used if name has no ending
+formats = list(
+  plot = c(".pdf", ".png"),
+  table = c(".tex", ".html", ".csv"))
+
+# check if name is in the right format, returns the name with ending and without spaces (type is "plot" or "table")
+check_name = function(name, type, rm_spaces, call = parent.frame()){
+
+  allowed = formats[[type]]
+
+  # check if name is character (no NA_character_) of length 1, not empty, in right format, and is only stored in subfolders
+  if (!is.character(name)){
     cli::cli_abort(c(
     "{.arg name} must be a character string.",
-    "x" = "You supplied an object of class {.val {class(name)}}."), 
+    "x" = "You supplied an object of class {.val {class(name)}}."),
     call = call)
   } else if (length(name) != 1){
     cli::cli_abort(c(
@@ -82,18 +102,18 @@ check_name = function(name, rm_spaces, call = parent.frame()){
     cli::cli_abort(c(
     "{.arg name} must not be empty."),
     call = call)
-  } else if(!tools::file_ext(name) %in% c("pdf", "png", "")){
+  } else if (!tools::file_ext(name) %in% c(sub(".", "", allowed, fixed = TRUE), "")){
     cli::cli_abort(c(
-    "{.arg name} must end with either {.val .png} or {.val .pdf}.",
-    "x" = "The name of your plot ended with {.val .{tools::file_ext(name)}}.",
-    "i" = "If no format is given, the plot is exported as {.val .pdf}."), 
+    "{.arg name} must end with {.or {.val {allowed}}}.",
+    "x" = "The name of your {type} ended with {.val .{tools::file_ext(name)}}.",
+    "i" = "If no format is given, the {type} is exported as {.val {allowed[1]}}."),
     call = call)
   } else if (startsWith(name, "/") || grepl("..", name, fixed = TRUE) || grepl("\\", name, fixed = TRUE)){
     show_dir = get_setting("dir")
     cli::cli_abort(c(
-    "{.arg name} must be a relative path inside the plots folder.",
+    "{.arg name} must be a relative path inside the {type}s folder.",
     "x" = "You supplied {.val {name}}.",
-    "i" = "Use {.val /} to create subfolders within {.path {show_dir}/plots} i.e. {.val chapter1/fig1}."), 
+    "i" = "Use {.val /} to create subfolders within {.path {show_dir}/{type}s} i.e. {.val chapter1/{type}1}."),
     call = call)
   }
 
@@ -102,7 +122,199 @@ check_name = function(name, rm_spaces, call = parent.frame()){
     name = gsub(" ", "_", name, fixed = TRUE)
     cli::cli_inform(c(
       "!" = "Spaces in {.arg name} were replaced with _: {.val {name}}.",
-      "i" = "If spaces should be kept, choose {.code rm_spaces = FALSE}."), 
+      "i" = "If spaces should be kept, choose {.code rm_spaces = FALSE}."),
       .frequency = "once", .frequency_id = "remove_spaces")
+  }
+
+  # add the default ending if none was specified
+  if (tools::file_ext(name) == ""){name = paste0(name, allowed[1])}
+
+  name
+}
+
+# create the folders and return the path of the file (type is "plot" or "table")
+build_path = function(name, type, overwrite){
+
+  # the path of the folder following dir/plots or dir/tables (. if no subfolder was created)
+  subfolder = dirname(name)
+
+  # the whole path of the folder
+  target = file.path(get_setting("dir"), paste0(type, "s"), subfolder)
+
+  # hint if a new subfolder is created
+  if (subfolder != "." && !dir.exists(target) && identical(get_setting("hints"), TRUE)){
+    cli::cli_inform(c(
+      "i" = "New subfolder created: {.path {target}}.",
+      "i" = "If this was not intended, remove {.val /} from {.arg name}."))
+  }
+
+  # create the dirs
+  dir.create(target, recursive = TRUE, showWarnings = FALSE)
+
+  path = file.path(get_setting("dir"), paste0(type, "s"), name)
+
+  # if overwrite = FALSE and the file exists, store a time-stamped version
+  if (identical(overwrite, FALSE) && file.exists(path)){
+
+    wd_versions = file.path(dirname(path), "versions")
+    dir.create(wd_versions, recursive = TRUE, showWarnings = FALSE)
+
+    file_name = tools::file_path_sans_ext(basename(path))
+    ext = tools::file_ext(path)
+    stamp = format(Sys.time(), "%Y-%m-%d_%H%M%S")
+    path = file.path(wd_versions, paste0(file_name, "_", stamp, ".", ext))
+
+    # if a version already exists, add counter
+    counter = 2
+    while (file.exists(path)){
+      path = file.path(wd_versions, paste0(file_name, "_", stamp, "_", counter, ".", ext))
+      counter = counter + 1
     }
+
+    if (identical(get_setting("hints"), TRUE)){
+      cli::cli_inform(c(
+        "i" = "A file with this name already exists and {.code overwrite = FALSE}.",
+        "i" = "The new version is stored in {.path {path}}."))
+    }
+  }
+
+  path
+}
+
+# check if digits is a single whole number (0 is allowed) or NULL (no rounding)
+check_digits = function(digits, call = parent.frame()){
+
+  if (!is.null(digits) && !(is.numeric(digits) && length(digits) == 1 && is.finite(digits) && digits >= 0 && digits == round(digits))){
+    cli::cli_abort(c(
+      "{.arg digits} must be a single whole number (0 or larger) or {.code NULL}.",
+      "x" = "You supplied {.val {digits}}.",
+      "i" = "Use {.code digits = NULL} to export the numbers without rounding."),
+      call = call)
+  }
+}
+
+# turn numbers into text with a fixed number of digits, columns with only whole numbers get no digits
+# digits = NULL keeps the numbers as they are
+format_numbers = function(column, digits, leading_zero){
+
+  if (is.null(digits)){
+
+    # one by one, otherwise all numbers would get the same number of digits
+    text = c()
+    for (i in seq_along(column)){
+      text[i] = format(column[i], digits = 15, scientific = FALSE)
+    }
+
+  } else {
+
+    if (all(column == round(column), na.rm = TRUE)){
+      digits = 0
+    }
+
+    # + 0 turns -0 into 0
+    text = sprintf(paste0("%.", digits, "f"), round(column, digits) + 0)
+  }
+
+  # 0.357 becomes .357
+  if (identical(leading_zero, FALSE)){
+    text = sub("^(-?)0\\.", "\\1.", text)
+  }
+
+  text
+}
+
+# put a \ in front of special LaTeX characters or replace special HTML characters
+escape_text = function(text, format){
+
+  if (format == "latex"){
+    text = gsub("\\", "\\textbackslash", text, fixed = TRUE)
+    text = gsub("([#$%&_{}])", "\\\\\\1", text)
+    text = gsub("\\textbackslash", "\\textbackslash{}", text, fixed = TRUE)
+    text = gsub("^", "\\textasciicircum{}", text, fixed = TRUE)
+    text = gsub("~", "\\textasciitilde{}", text, fixed = TRUE)
+  } else {
+    text = gsub("&", "&amp;", text, fixed = TRUE)
+    text = gsub("<", "&lt;", text, fixed = TRUE)
+    text = gsub(">", "&gt;", text, fixed = TRUE)
+  }
+
+  text
+}
+
+# turn \n into a line break inside the cell (align is "l" or "r")
+break_lines = function(text, format, align){
+
+  if (format == "latex"){
+    kableExtra::linebreak(text, align = align)
+  } else {
+    gsub("\n", "<br>", text, fixed = TRUE)
+  }
+}
+
+# build the LaTeX or HTML table (format is "latex" or "html"), numbers are right-aligned and text is left-aligned
+build_table = function(table, is_number, format, escape){
+
+  header = names(table)
+  align = ifelse(is_number, "r", "l")
+
+  # escape first, otherwise the commands for the line breaks would be escaped as well
+  for (i in seq_along(table)){
+    table[[i]] = as.character(table[[i]])
+    if (identical(escape, TRUE)){table[[i]] = escape_text(table[[i]], format)}
+    table[[i]] = break_lines(table[[i]], format, align = align[i])
+  }
+
+  if (identical(escape, TRUE)){header = escape_text(header, format)}
+  for (i in seq_along(header)){
+    header[i] = break_lines(header[i], format, align = align[i])
+  }
+
+  knitr::kable(table, format = format, booktabs = TRUE, escape = FALSE, row.names = FALSE,
+               col.names = header, align = align, linesep = "")
+}
+
+# number of columns of a finished kable table, NA if it cannot be read (the export must not fail because of this)
+count_columns = function(table){
+  tryCatch(as.numeric(kableExtra::magic_mirror(table)$ncol)[1], error = function(e) NA)
+}
+
+# complete HTML page around the table, needed for umlauts (and for the horizontal lines if add_lines = TRUE)
+html_page = function(table, add_lines){
+
+  style = c()
+  if (identical(add_lines, TRUE)){
+    style = c(
+      "<style>",
+      "table {border-collapse: collapse; border-top: 2px solid; border-bottom: 2px solid;}",
+      "thead {border-bottom: 1px solid;}",
+      "th, td {padding: 4px 12px;}",
+      "</style>")
+  }
+
+  c("<!DOCTYPE html>",
+    "<html>",
+    "<head>",
+    "<meta charset=\"utf-8\">",
+    style,
+    "</head>",
+    "<body>",
+    as.character(table),
+    "</body>",
+    "</html>")
+}
+
+# show a HTML table in the viewer (or in the browser if there is no viewer)
+show_table = function(table, add_lines){
+
+  file = tempfile(fileext = ".html")
+  writeLines(enc2utf8(html_page(table, add_lines)), file, useBytes = TRUE)
+
+  viewer = getOption("viewer")
+  if (is.function(viewer)){
+    viewer(file)
+  } else if (interactive()){
+    utils::browseURL(file)
+  }
+
+  invisible(NULL)
 }
