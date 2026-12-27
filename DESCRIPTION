@@ -16,4 +16,5 @@ Imports:
     kableExtra,
     knitr,
     modelsummary,
-    tools
+    tools,
+    utils
