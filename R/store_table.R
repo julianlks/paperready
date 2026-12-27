@@ -77,10 +77,12 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
 
   if (is_kable){
 
-    # hint that a kable is not formatted again
-    if (identical(get_setting("hints"), TRUE)){
+    # hint if arguments were specified that have no effect on a kable
+    ignored = c("digits", "leading_zero", "escape")[c(!missing(digits), !missing(leading_zero), !missing(escape))]
+
+    if (length(ignored) > 0 && identical(get_setting("hints"), TRUE)){
       cli::cli_inform(c(
-        "i" = "{.arg table} is already a kable table and is exported without further formatting."))
+        "i" = "{.arg {ignored}} {?has/have} no effect, because {.arg table} is already a kable table."))
     }
 
     # read the number of columns from the finished table
