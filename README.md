@@ -56,7 +56,7 @@ results/
         └── table1_2026-12-27_104500.tex
 ```
 
-Use `overwrite = FALSE` to keep old versions and `overwrite = TRUE` to replace them.
+Turn it on with `overwrite = FALSE`. By default (`overwrite = TRUE`), existing files are replaced, so your paper always shows the latest results.
 
 ### Previews
 
