@@ -2,7 +2,9 @@
 
 **A consistent export framework for plots and tables in R.**
 
-Define your settings once. Every plot and table follows them: same folders, same formats, and old versions are kept if you want.
+- **Define once:** one setup for all plots and tables of your project.
+- **Keep every version:** a built-in version system stores new results next to the old ones, with a time stamp.
+- **Stay flexible:** every setting can be changed for a single plot or table.
 
 ## Installation
 
@@ -17,11 +19,15 @@ pak::pak("julianlks/paperready")
 library(paperready)
 
 # define once, at the top of your script
-paperready_setup(dir = "results", overwrite = FALSE)
+paperready_setup(
+  export = TRUE,      # FALSE: only show previews, write no files
+  overwrite = FALSE,  # FALSE: keep old versions, TRUE: replace files
+  dir = "results"     # folder for all plots and tables
+)
 
 # every export follows these settings
-store_plot(my_plot, "figure1")
-store_table(my_table, "table1")
+store_plot(my_plot, "figure1.pdf")
+store_table(my_table, "table1.tex")
 ```
 
 After running the script a second time:
@@ -38,9 +44,13 @@ results/
         └── table1_2026-12-27_104500.tex
 ```
 
-- **One setup:** folder, versions and previews are set in one place for the whole script.
-- **Versions:** with `overwrite = FALSE`, existing files are never changed. New versions are stored with a time stamp in `versions/`.
-- **Previews:** with `export = FALSE`, plots and tables are only shown and no files are written. Change one line instead of every export.
+### Versions
+
+With `overwrite = FALSE`, existing files are never changed. Each new version is stored with a time stamp in the folder `versions`, right next to the original. All versions are normal files, so you can open and compare them at any time.
+
+### Previews
+
+With `export = FALSE`, plots and tables are only shown and no files are written. Change one line instead of every export.
 
 ## Example
 
@@ -59,25 +69,34 @@ my_table = data.frame(
 **Simple:** the setup takes care of everything.
 
 ```r
-store_plot(my_plot, "figure1")
-store_table(my_table, "table1")
+store_plot(my_plot, "figure1.pdf")
+store_table(my_table, "table1.tex")
 ```
 
 | `figure1.pdf` | `table1.tex` |
 |:---:|:---:|
 | <img src="man/figures/README-plot.png" alt="Scatter plot of horsepower and miles per gallon" width="400"> | <img src="man/figures/README-table.png" alt="Table with the number of cars and the average MPG by cylinders" width="350"> |
 
-**Flexible:** change anything for a single export.
+**Flexible:** change anything for a single plot or table.
 
 ```r
-# other format and size, in a subfolder
-store_plot(my_plot, "chapter1/figure1.png", width = 5, height = 5)
+# subfolders
+store_plot(my_plot, "chapter1/figure1.pdf")
+store_table(my_table, "chapter1/table1.tex")
 
-# HTML with one decimal place
-store_table(my_table, "table1.html", digits = 1)
+# other formats
+store_plot(my_plot, "figure1.png")
+store_table(my_table, "table1.html")
+store_table(my_table, "table1.csv")
 
-# overwrite this file, whatever the setup says
-store_table(my_table, "table1", overwrite = TRUE)
+# replace this file, even if the setup keeps old versions
+store_table(my_table, "table1.tex", overwrite = TRUE)
+
+# size of the plot in inches
+store_plot(my_plot, "figure2.pdf", width = 5, height = 5)
+
+# decimal places and leading zero
+store_table(my_table, "table2.tex", digits = 1, leading_zero = FALSE)
 ```
 
 ## What you can export
