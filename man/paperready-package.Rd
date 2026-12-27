@@ -4,9 +4,9 @@
 \name{paperready-package}
 \alias{paperready}
 \alias{paperready-package}
-\title{paperready: Export Plots and Tables for Research Papers}
+\title{paperready: A Consistent Export Framework for Plots and Tables}
 \description{
-Saves plots and tables with one simple command each, using consistent folders, file names and formats. Existing files can be kept as time-stamped versions. Supports 'ggplot2' and base R plots as well as data frames and finished tables created with 'knitr', 'modelsummary' or 'stargazer'.
+Provides a consistent framework for exporting plots and tables. Settings are defined once and apply to every export: folders, previews and the handling of existing files, which can be kept with time-stamped versions. Supports 'ggplot2' and base R plots as well as data frames and finished tables created with 'knitr', 'modelsummary' or 'stargazer'.
 }
 \seealso{
 Useful links:

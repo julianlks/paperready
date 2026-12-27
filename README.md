@@ -1,45 +1,83 @@
 # paperready
 
-Export plots and tables from R for your paper. One command each, always in the right folder.
+**A consistent export framework for plots and tables in R.**
 
-```r
-store_plot(my_plot, "figure1")    # results/plots/figure1.pdf
-store_table(my_table, "table1")   # results/tables/table1.tex
-```
-
-No `pdf()` and `dev.off()`, no `dir.create()`, no `save_kable()`.
+Define your settings once. Every plot and table follows them: same folders, same formats, and old versions are kept if you want.
 
 ## Installation
 
 ```r
-# install.packages("pak")
+install.packages("pak")
 pak::pak("julianlks/paperready")
 ```
+
+## How it works
+
+```r
+library(paperready)
+
+# define once, at the top of your script
+paperready_setup(dir = "results", overwrite = FALSE)
+
+# every export follows these settings
+store_plot(my_plot, "figure1")
+store_table(my_table, "table1")
+```
+
+After running the script a second time:
+
+```
+results/
+├── plots/
+│   ├── figure1.pdf
+│   └── versions/
+│       └── figure1_2026-12-27_104500.pdf
+└── tables/
+    ├── table1.tex
+    └── versions/
+        └── table1_2026-12-27_104500.tex
+```
+
+- **One setup:** folder, versions and previews are set in one place for the whole script.
+- **Versions:** with `overwrite = FALSE`, existing files are never changed. New versions are stored with a time stamp in `versions/`.
+- **Previews:** with `export = FALSE`, plots and tables are only shown and no files are written. Change one line instead of every export.
 
 ## Example
 
 ```r
-library(paperready)
 library(ggplot2)
 
 my_plot = ggplot(mtcars, aes(hp, mpg)) + geom_point()
-store_plot(my_plot, "figure1")
 
-store_table(head(mtcars[, 1:4]), "table1", digits = 1)
+my_table = data.frame(
+  Cylinders = c(4, 6, 8),
+  Cars = c(11, 7, 14),
+  MPG = c(26.664, 19.743, 15.100)
+)
+```
+
+**Simple:** the setup takes care of everything.
+
+```r
+store_plot(my_plot, "figure1")
+store_table(my_table, "table1")
 ```
 
 | `figure1.pdf` | `table1.tex` |
 |:---:|:---:|
-| <img src="man/figures/README-plot.png" alt="Scatter plot of horsepower and miles per gallon" width="400"> | <img src="man/figures/README-table.png" alt="Table with six cars and four variables, with horizontal lines only" width="400"> |
+| <img src="man/figures/README-plot.png" alt="Scatter plot of horsepower and miles per gallon" width="400"> | <img src="man/figures/README-table.png" alt="Table with the number of cars and the average MPG by cylinders" width="350"> |
 
-Use the table in your LaTeX document:
+**Flexible:** change anything for a single export.
 
-```latex
-\begin{table}
-  \centering
-  \caption{My title}
-  \input{results/tables/table1.tex}
-\end{table}
+```r
+# other format and size, in a subfolder
+store_plot(my_plot, "chapter1/figure1.png", width = 5, height = 5)
+
+# HTML with one decimal place
+store_table(my_table, "table1.html", digits = 1)
+
+# overwrite this file, whatever the setup says
+store_table(my_table, "table1", overwrite = TRUE)
 ```
 
 ## What you can export
@@ -51,64 +89,34 @@ Use the table in your LaTeX document:
 | `modelsummary()` tables | `.tex`, `.html` |
 | `kable()` and `stargazer()` tables | `.tex` or `.html`, depending on how the table was created |
 
-The ending of the name sets the format:
+## Use in LaTeX
 
-```r
-store_plot(my_plot, "figure1.png")
-store_table(my_table, "table1.html")
-```
-
-Use `/` to create a subfolder:
-
-```r
-store_plot(my_plot, "chapter1/figure1")   # results/plots/chapter1/figure1.pdf
-```
-
-Regression tables are exported as you created them:
-
-```r
-library(modelsummary)
-
-my_model = lm(mpg ~ hp, data = mtcars)
-my_table = modelsummary(my_model)
-store_table(my_table, "regression")
-```
-
-## One setup for the whole project
-
-Optional, at the top of your script:
-
-```r
-paperready_setup(
-  export = TRUE,      # FALSE: only show previews, write no files
-  dir = "results",    # folder for all results
-  overwrite = TRUE,   # FALSE: keep existing files and store new versions
-  hints = TRUE        # FALSE: no hints in the console
-)
-```
-
-With `overwrite = FALSE`, nothing gets lost:
-
-```
-results/
-├── plots/
-│   ├── figure1.pdf
-│   └── versions/
-│       └── figure1_2026-12-27_104500.pdf
-└── tables/
-    └── table1.tex
+```latex
+\begin{table}
+  \centering
+  \caption{My title}
+  \input{results/tables/table1.tex}
+\end{table}
 ```
 
 ## Help
 
-See `?store_plot`, `?store_table` and `?paperready_setup` for all options. Found a bug or missing something? Please open an [issue](https://github.com/julianlks/paperready/issues).
+See `?paperready_setup`, `?store_plot` and `?store_table` for all options. Found a bug or missing something? Please open an [issue](https://github.com/julianlks/paperready/issues).
 
 ## Citation
 
 If you found this package helpful, citing it is appreciated:
 
-```r
-citation("paperready")
+> Bach, J. (2026). *paperready: A Consistent Export Framework for Plots and Tables*. R package. https://github.com/julianlks/paperready
+
+```bibtex
+@Manual{bach2026paperready,
+  title  = {paperready: A Consistent Export Framework for Plots and Tables},
+  author = {Bach, Julian},
+  year   = {2026},
+  note   = {R package},
+  url    = {https://github.com/julianlks/paperready}
+}
 ```
 
 ## License

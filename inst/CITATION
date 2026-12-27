@@ -2,7 +2,7 @@ citHeader("If you found paperready helpful, citing it is appreciated:")
 
 bibentry(
   bibtype = "Manual",
-  title = "paperready: Export Plots and Tables for Research Papers",
+  title = "paperready: A Consistent Export Framework for Plots and Tables",
   author = person("Julian", "Bach"),
   year = "2026",
   note = paste("R package version", meta$Version),
