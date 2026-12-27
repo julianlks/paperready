@@ -20,7 +20,7 @@ store_table(
 
 \item{name}{Name of the file. The ending (\code{.tex}, \code{.html} or \code{.csv}) sets the
 format, without an ending the table is stored as \code{.tex}. Use \code{/} to create
-subfolders, e.g. \code{"chapter1/table1"}.}
+a subfolder within \verb{results/tables/}, e.g. \code{"chapter1/table1"}.}
 
 \item{digits}{Number of decimal places for data frames, also in CSV files.
 Use \code{NULL} to export the numbers without rounding.}
@@ -41,15 +41,13 @@ tables is shown in the console. The default is set in
 new version is stored (see below). The default is set in
 \code{\link[=paperready_setup]{paperready_setup()}}.}
 
-\item{rm_spaces}{If \code{TRUE}, spaces in \code{name} are replaced with \verb{_}, because
-they often cause problems in LaTeX.}
+\item{rm_spaces}{If \code{TRUE}, spaces in \code{name} are replaced with \verb{_}.}
 }
 \value{
 No return value, called to store or show the table.
 }
 \description{
-Saves a data frame or a finished table as LaTeX, HTML or CSV file. Folders,
-file names and versions are handled automatically.
+Saves a data frame or a finished table as LaTeX, HTML or CSV file.
 }
 \details{
 The type of the table is detected automatically:\tabular{lll}{

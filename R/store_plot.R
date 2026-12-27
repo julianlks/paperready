@@ -1,7 +1,6 @@
 #' Export a plot
 #'
-#' Saves a ggplot or a base R plot as PDF or PNG. Folders, file names and
-#' versions are handled automatically.
+#' Saves a ggplot or a base R plot as PDF or PNG.
 #'
 #' @details
 #' **ggplot:** save the plot as an object and pass it.
@@ -9,15 +8,6 @@
 #' **Base R plots:** draw the plot first, save it with
 #' [grDevices::recordPlot()] and pass the result (see the examples). Recorded
 #' plots only work in the R session in which they were created.
-#' Scripts that are run with `Rscript` do not record plots by default. Add
-#' `pdf(NULL); dev.control("enable")` before drawing the plot.
-#'
-#' The file format follows from the ending of `name`: `.pdf` (default) or
-#' `.png`. PDF files are vector graphics and can be scaled without loss of
-#' quality.
-#'
-#' The default width of 7 inches and the golden ratio for the height are
-#' conventions of this package and can be changed in every call.
 #'
 #' @section Versions:
 #' If `overwrite = FALSE` and the file already exists, the existing file is not
@@ -33,16 +23,16 @@
 #' @param plot A ggplot or a base R plot recorded with
 #'   [grDevices::recordPlot()].
 #' @param name Name of the file. The ending (`.pdf` or `.png`) sets the format,
-#'   without an ending the plot is stored as PDF. Use `/` to create subfolders,
-#'   e.g. `"chapter1/figure1"`.
-#' @param width,height Size of the plot in inches.
+#'   without an ending the plot is stored as PDF. Use `/` to create a
+#'   subfolder within `results/plots/`, e.g. `"chapter1/figure1"`.
+#' @param width,height Size of the plot in inches. By default, the plot is 7
+#'   inches wide and the height follows the golden ratio.
 #' @param export If `TRUE`, the file is written. If `FALSE`, the plot is only
 #'   shown. The default is set in [paperready_setup()].
 #' @param overwrite If `TRUE`, an existing file is overwritten. If `FALSE`, a
 #'   new version is stored (see below). The default is set in
 #'   [paperready_setup()].
-#' @param rm_spaces If `TRUE`, spaces in `name` are replaced with `_`, because
-#'   they often cause problems in LaTeX.
+#' @param rm_spaces If `TRUE`, spaces in `name` are replaced with `_`.
 #'
 #' @return No return value, called to store or show the plot.
 #'

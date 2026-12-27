@@ -1,7 +1,6 @@
 #' Export a table
 #'
-#' Saves a data frame or a finished table as LaTeX, HTML or CSV file. Folders,
-#' file names and versions are handled automatically.
+#' Saves a data frame or a finished table as LaTeX, HTML or CSV file.
 #'
 #' @details
 #' The type of the table is detected automatically:
@@ -64,7 +63,7 @@
 #' @param table A data frame or a finished table (see Details).
 #' @param name Name of the file. The ending (`.tex`, `.html` or `.csv`) sets the
 #'   format, without an ending the table is stored as `.tex`. Use `/` to create
-#'   subfolders, e.g. `"chapter1/table1"`.
+#'   a subfolder within `results/tables/`, e.g. `"chapter1/table1"`.
 #' @param digits Number of decimal places for data frames, also in CSV files.
 #'   Use `NULL` to export the numbers without rounding.
 #' @param leading_zero If `FALSE`, the zero in front of the decimal point is
@@ -79,8 +78,7 @@
 #' @param overwrite If `TRUE`, an existing file is overwritten. If `FALSE`, a
 #'   new version is stored (see below). The default is set in
 #'   [paperready_setup()].
-#' @param rm_spaces If `TRUE`, spaces in `name` are replaced with `_`, because
-#'   they often cause problems in LaTeX.
+#' @param rm_spaces If `TRUE`, spaces in `name` are replaced with `_`.
 #'
 #' @return No return value, called to store or show the table.
 #'

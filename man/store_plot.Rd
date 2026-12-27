@@ -19,10 +19,11 @@ store_plot(
 \code{\link[grDevices:recordplot]{grDevices::recordPlot()}}.}
 
 \item{name}{Name of the file. The ending (\code{.pdf} or \code{.png}) sets the format,
-without an ending the plot is stored as PDF. Use \code{/} to create subfolders,
-e.g. \code{"chapter1/figure1"}.}
+without an ending the plot is stored as PDF. Use \code{/} to create a
+subfolder within \verb{results/plots/}, e.g. \code{"chapter1/figure1"}.}
 
-\item{width, height}{Size of the plot in inches.}
+\item{width, height}{Size of the plot in inches. By default, the plot is 7
+inches wide and the height follows the golden ratio.}
 
 \item{export}{If \code{TRUE}, the file is written. If \code{FALSE}, the plot is only
 shown. The default is set in \code{\link[=paperready_setup]{paperready_setup()}}.}
@@ -31,15 +32,13 @@ shown. The default is set in \code{\link[=paperready_setup]{paperready_setup()}}
 new version is stored (see below). The default is set in
 \code{\link[=paperready_setup]{paperready_setup()}}.}
 
-\item{rm_spaces}{If \code{TRUE}, spaces in \code{name} are replaced with \verb{_}, because
-they often cause problems in LaTeX.}
+\item{rm_spaces}{If \code{TRUE}, spaces in \code{name} are replaced with \verb{_}.}
 }
 \value{
 No return value, called to store or show the plot.
 }
 \description{
-Saves a ggplot or a base R plot as PDF or PNG. Folders, file names and
-versions are handled automatically.
+Saves a ggplot or a base R plot as PDF or PNG.
 }
 \details{
 \strong{ggplot:} save the plot as an object and pass it.
@@ -47,15 +46,6 @@ versions are handled automatically.
 \strong{Base R plots:} draw the plot first, save it with
 \code{\link[grDevices:recordplot]{grDevices::recordPlot()}} and pass the result (see the examples). Recorded
 plots only work in the R session in which they were created.
-Scripts that are run with \code{Rscript} do not record plots by default. Add
-\verb{pdf(NULL); dev.control("enable")} before drawing the plot.
-
-The file format follows from the ending of \code{name}: \code{.pdf} (default) or
-\code{.png}. PDF files are vector graphics and can be scaled without loss of
-quality.
-
-The default width of 7 inches and the golden ratio for the height are
-conventions of this package and can be changed in every call.
 }
 \section{Versions}{
 
