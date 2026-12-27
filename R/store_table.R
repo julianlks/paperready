@@ -5,6 +5,8 @@
 #' @details
 #' Only data frames and tibbles are formatted, using `digits`, `leading_zero`
 #' and `escape`. All other tables are already finished and exported unchanged.
+#' Only `escape` also works for tables from `modelsummary()`, where formulas such
+#' as `$x_1$` are kept.
 #'
 #' Possible formats:
 #'
@@ -189,7 +191,7 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
   if (is_finished){
 
     # hint if arguments were specified that have no effect on a finished table
-    ignored = c("digits", "leading_zero", "escape")[c(!missing(digits), !missing(leading_zero), !missing(escape))]
+    ignored = c("digits", "leading_zero", "escape")[c(!missing(digits), !missing(leading_zero), !missing(escape) && type != "tinytable")]
 
     if (length(ignored) > 0 && identical(get_setting("hints"), TRUE)){
       cli::cli_inform(c(
@@ -219,15 +221,15 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
 
   if (identical(export, TRUE)){
 
-    # create the folders and the path (time-stamped version if overwrite = FALSE)
-    path = build_path(name, type = "table", overwrite = overwrite)
+    # write the table to a temporary file first, an error must not damage an existing file
+    temp_file = tempfile(fileext = paste0(".", ext))
 
-    # store csv, tex or html
+    # csv, tex or html
     if (ext == "csv"){
-      utils::write.csv(table, path, row.names = FALSE, quote = which(!is_number), fileEncoding = "UTF-8")
+      utils::write.csv(table, temp_file, row.names = FALSE, quote = which(!is_number), fileEncoding = "UTF-8")
     } else {
       if (is_finished){
-        table = finished_table(table, type = type, format = needed_format)
+        table = finished_table(table, type = type, format = needed_format, escape = escape)
       } else {
         table = build_table(table, is_number = is_number, format = c(tex = "latex", html = "html")[[ext]], escape = escape)
       }
@@ -239,17 +241,22 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
       } else {
         table = html_page(table, add_lines = !is_finished)
       }
-      writeLines(enc2utf8(as.character(table)), path, useBytes = TRUE)
+      writeLines(enc2utf8(as.character(table)), temp_file, useBytes = TRUE)
     }
+
+    # create the folders and the path (time-stamped version if overwrite = FALSE)
+    path = build_path(name, type = "table", overwrite = overwrite)
+
+    store_file(temp_file, path, type = "table")
 
   } else {
 
     # preview: finished LaTeX code in the console, everything else in the viewer
     if (is_finished && ext == "tex" && type != "tinytable"){
-      cat(finished_table(table, type = type, format = "latex"), sep = "\n")
+      cat(finished_table(table, type = type, format = "latex", escape = escape), sep = "\n")
     } else {
       if (is_finished){
-        table = finished_table(table, type = type, format = "html")
+        table = finished_table(table, type = type, format = "html", escape = escape)
       } else {
         table = build_table(table, is_number = is_number, format = "html", escape = escape)
       }

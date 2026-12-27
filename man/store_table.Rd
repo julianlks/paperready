@@ -50,6 +50,8 @@ Saves a data frame or a finished table as LaTeX, HTML or CSV file.
 \details{
 Only data frames and tibbles are formatted, using \code{digits}, \code{leading_zero}
 and \code{escape}. All other tables are already finished and exported unchanged.
+Only \code{escape} also works for tables from \code{modelsummary()}, where formulas such
+as \verb{$x_1$} are kept.
 
 Possible formats:
 \itemize{
