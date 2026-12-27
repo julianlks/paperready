@@ -273,6 +273,11 @@ build_table = function(table, is_number, format, escape){
                col.names = header, align = align, linesep = "")
 }
 
+# number of columns of a finished kable table, NA if it cannot be read (the export must not fail because of this)
+count_columns = function(table){
+  tryCatch(as.numeric(kableExtra::magic_mirror(table)$ncol)[1], error = function(e) NA)
+}
+
 # complete HTML page around the table, needed for umlauts (and for the horizontal lines if add_lines = TRUE)
 html_page = function(table, add_lines){
 

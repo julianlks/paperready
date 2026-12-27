@@ -83,6 +83,9 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
         "i" = "{.arg table} is already a kable table and is exported without further formatting."))
     }
 
+    # read the number of columns from the finished table
+    n_columns = count_columns(table)
+
   } else {
 
     # use row names as first column, automatic row numbers (1, 2, 3, ...) are dropped
@@ -103,12 +106,14 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
       }
     }
 
-    # warn if the table is too wide for the AEA guidelines
-    if (ncol(table) > 9){
-      cli::cli_warn(c(
-        "The table has {ncol(table)} columns.",
-        "i" = "The AEA guidelines allow at most 9 columns, including the row labels."))
-    }
+    n_columns = ncol(table)
+  }
+
+  # warn if the table is too wide for the AEA guidelines
+  if (isTRUE(n_columns > 9)){
+    cli::cli_warn(c(
+      "The table has {n_columns} columns.",
+      "i" = "The AEA guidelines allow at most 9 columns, including the row labels."))
   }
 
   if (identical(export, TRUE)){
