@@ -22,7 +22,7 @@ library(paperready)
 paperready_setup(
   export = TRUE,      # FALSE: only show previews, write no files
   overwrite = FALSE,  # FALSE: keep old versions, TRUE: replace files
-  dir = "results"     # folder for all plots and tables
+  dir = "results"     # main folder, with subfolders for plots and tables
 )
 
 # every export follows these settings
@@ -30,7 +30,19 @@ store_plot(my_plot, "figure1.pdf")
 store_table(my_table, "table1.tex")
 ```
 
-After running the script a second time with `overwrite = FALSE`:
+Plots and tables are sorted into their own folders:
+
+```
+results/
+├── plots/
+│   └── figure1.pdf
+└── tables/
+    └── table1.tex
+```
+
+### Versions
+
+The integrated version system keeps your old results. When you run the script again, existing files are not changed. Each new version is stored with a time stamp in the folder `versions`, right next to the original:
 
 ```
 results/
@@ -44,9 +56,7 @@ results/
         └── table1_2026-12-27_104500.tex
 ```
 
-### Versions
-
-With `overwrite = FALSE`, existing files are never changed. Each new version is stored with a time stamp in the folder `versions`, right next to the original.
+Use `overwrite = FALSE` to keep old versions and `overwrite = TRUE` to replace them.
 
 ### Previews
 
