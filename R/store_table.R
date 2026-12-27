@@ -126,6 +126,7 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
       if (!is_kable){
         table = build_table(table, is_number = is_number, format = c(tex = "latex", html = "html")[[ext]], escape = escape)
       }
+      if (ext == "tex" && !is_kable){hint_latex_packages()}
       if (ext == "html"){table = html_page(table, add_lines = !is_kable)}
       writeLines(enc2utf8(as.character(table)), path, useBytes = TRUE)
     }

@@ -41,6 +41,17 @@ hint_no_setup = function(){
   }
 }
 
+# inform user once which LaTeX packages the exported tables need
+hint_latex_packages = function(){
+
+  if (identical(get_setting("hints"), TRUE)){
+    cli::cli_inform(c(
+      "i" = "To use the tables in LaTeX, add {.code \\usepackage{{booktabs}}} to your document.",
+      "i" = "If cells contain line breaks, also add {.code \\usepackage{{makecell}}}."),
+      .frequency = "once", .frequency_id = "paperready_latex_packages")
+  }
+}
+
 # check if width and height settings are acceptable
 check_numeric = function(variable, name, call = parent.frame()){
 
