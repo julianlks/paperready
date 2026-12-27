@@ -118,13 +118,15 @@ store_table(mtcars, "cars", export = FALSE)
 my_table = knitr::kable(mtcars, format = "latex", booktabs = TRUE)
 store_table(my_table, "cars_kable")
 
-# regression table with modelsummary
-library(modelsummary)
+# regression tables
 my_model = lm(mpg ~ hp, data = mtcars)
-my_table = modelsummary(my_model)
-store_table(my_table, "regression")
 
-# regression table with stargazer
+# with modelsummary
+library(modelsummary)
+my_table = modelsummary(my_model)
+store_table(my_table, "regression_modelsummary")
+
+# with stargazer
 library(stargazer)
 my_table = stargazer(my_model)
 store_table(my_table, "regression_stargazer")
