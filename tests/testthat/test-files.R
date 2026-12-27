@@ -1,0 +1,49 @@
+test_that("the default ending is added and the setup folder is used", {
+  local_project()
+  store_table(example_data, "a")
+  expect_true(file.exists("results/tables/a.tex"))
+  withr::local_options(paperready.dir = "out")
+  store_table(example_data, "a")
+  expect_true(file.exists("out/tables/a.tex"))
+})
+
+test_that("subfolders are created with a hint", {
+  local_project()
+  withr::local_options(paperready.hints = TRUE)
+  expect_message(store_table(example_data, "one/two/a.csv"), "New subfolder")
+  expect_true(file.exists("results/tables/one/two/a.csv"))
+  expect_no_message(store_table(example_data, "one/two/a.csv"))
+})
+
+test_that("spaces are replaced unless rm_spaces = FALSE", {
+  local_project()
+  suppressMessages(store_table(example_data, "a b"))
+  store_table(example_data, "c d", rm_spaces = FALSE)
+  expect_true(file.exists("results/tables/a_b.tex"))
+  expect_true(file.exists("results/tables/c d.tex"))
+})
+
+test_that("overwrite = FALSE keeps the file and stores versions", {
+  local_project()
+  store_table(example_data, "a", digits = 1)
+  old = read("tables/a.tex")
+  for (i in 1:3){store_table(example_data, "a", digits = 2, overwrite = FALSE)}
+  expect_equal(read("tables/a.tex"), old)
+  expect_length(list.files("results/tables/versions"), 3)
+
+  store_table(example_data, "a", digits = 2)
+  expect_false(read("tables/a.tex") == old)
+})
+
+test_that("wrong names give an error and write no file", {
+  local_project()
+  expect_error(store_table(example_data, 1), "character")
+  expect_error(store_table(example_data, c("a", "b")), "length 1")
+  expect_error(store_table(example_data, NA_character_), "NA")
+  expect_error(store_table(example_data, ""), "empty")
+  expect_error(store_table(example_data, "a.pdf"), "must end with")
+  expect_error(store_table(example_data, "/a"), "relative path")
+  expect_error(store_table(example_data, "../a"), "relative path")
+  expect_error(store_table(example_data, "a\\b"), "relative path")
+  expect_length(list.files(recursive = TRUE), 0)
+})

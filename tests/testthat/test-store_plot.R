@@ -1,0 +1,43 @@
+base_plot = function(){
+  withr::local_pdf(NULL)
+  grDevices::dev.control("enable")
+  plot(1:3)
+  grDevices::recordPlot()
+}
+
+test_that("ggplots are stored as pdf and png", {
+  skip_if_not_installed("ggplot2")
+  local_project()
+  p = ggplot2::ggplot(mtcars, ggplot2::aes(hp, mpg)) + ggplot2::geom_point()
+  store_plot(p, "a")
+  store_plot(p, "b.png")
+  expect_gt(file.size("results/plots/a.pdf"), 1000)
+  expect_gt(file.size("results/plots/b.png"), 1000)
+})
+
+test_that("base R plots are stored and the device is closed", {
+  local_project()
+  p = base_plot()
+  devices = grDevices::dev.list()
+  store_plot(p, "a")
+  expect_gt(file.size("results/plots/a.pdf"), 1000)
+  expect_equal(grDevices::dev.list(), devices)
+})
+
+test_that("export = FALSE writes no file", {
+  local_project()
+  p = base_plot()
+  withr::local_pdf(NULL)
+  store_plot(p, "a", export = FALSE)
+  expect_false(dir.exists("results"))
+})
+
+test_that("wrong inputs give an error", {
+  local_project()
+  p = base_plot()
+  expect_error(store_plot(mtcars, "a"), "recorded base R plot")
+  expect_error(store_plot(p, "a.jpg"), "must end with")
+  expect_error(store_plot(p, "a", width = -1), "width")
+  expect_error(store_plot(p, "a", height = NA), "height")
+  expect_error(store_plot(p, "a", export = 1), "export")
+})

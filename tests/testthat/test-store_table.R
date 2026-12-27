@@ -1,0 +1,117 @@
+test_that("numbers of data frames are formatted", {
+  local_project()
+  store_table(example_data, "a")
+  expect_in_file("tables/a.tex", "0.123 & 10\\\\")
+  expect_in_file("tables/a.tex", "-2.000 & 20\\\\")
+
+  store_table(example_data, "b", digits = NULL, leading_zero = FALSE)
+  expect_in_file("tables/b.tex", "& .12345 &")
+
+  expect_equal(format_numbers(c(-0.0001, 0.5), 3, TRUE), c("0.000", "0.500"))
+  expect_equal(format_numbers(c(1e10, 2), 3, TRUE), c("10000000000", "2"))
+})
+
+test_that("special characters are escaped", {
+  local_project()
+  store_table(example_data, "a")
+  expect_in_file("tables/a.tex", "A \\& B")
+  expect_in_file("tables/a.tex", "50\\%")
+  store_table(example_data, "a.html")
+  expect_in_file("tables/a.html", "A &amp; B")
+  store_table(data.frame(x = "$\\beta$"), "b", escape = FALSE)
+  expect_in_file("tables/b.tex", "$\\beta$")
+  expect_equal(escape_text("a\\b_c", "latex"), "a\\textbackslash{}b\\_c")
+})
+
+test_that("line breaks follow the alignment of the column", {
+  local_project()
+  store_table(data.frame(x = "one\ntwo", "a\nb" = 1, check.names = FALSE), "a")
+  expect_in_file("tables/a.tex", "\\makecell[l]{one\\\\two}")
+  expect_in_file("tables/a.tex", "\\makecell[r]{a\\\\b}")
+})
+
+test_that("only real row names are kept", {
+  local_project()
+  store_table(mtcars, "a.csv", digits = 1)
+  back = utils::read.csv("results/tables/a.csv")
+  expect_equal(back[[1]], rownames(mtcars))
+  expect_equal(back$mpg, mtcars$mpg)
+
+  store_table(example_data[3:2, ], "b.csv")
+  expect_equal(names(utils::read.csv("results/tables/b.csv")), names(example_data))
+})
+
+test_that("kable tables are exported as they are", {
+  local_project()
+  k = knitr::kable(example_data, format = "latex", booktabs = TRUE, digits = 2)
+  store_table(k, "a")
+  expect_equal(read("tables/a.tex"), sub("^\n+", "", as.character(k)))
+  store_table(knitr::kable(example_data, format = "html"), "a.html")
+  expect_in_file("tables/a.html", "0.12345")
+
+  expect_error(store_table(k, "b.html"), "format")
+  expect_error(store_table(k, "b.csv"), "csv")
+  expect_error(store_table(knitr::kable(example_data, format = "pipe"), "b"), "format")
+})
+
+test_that("the table environment is only removed without title and label", {
+  code = c("\\begin{table}[!htbp] \\centering ", "  \\caption{} ", "  \\label{} ",
+           "\\begin{tabular}{l}", "a\\\\", "\\end{tabular}", "\\end{table}")
+  expect_equal(remove_table_environment(code), code[4:6])
+  with_title = sub("\\caption{}", "\\caption{Title}", code, fixed = TRUE)
+  expect_equal(remove_table_environment(with_title), with_title)
+  with_label = sub("\\label{}", "\\label{tab:a}", code, fixed = TRUE)
+  expect_equal(remove_table_environment(with_label), with_label)
+})
+
+test_that("code from other packages is exported", {
+  local_project()
+  store_table(c("", "\\begin{tabular}{l}", "a\\\\", "\\end{tabular}"), "a")
+  expect_equal(read("tables/a.tex"), "\\begin{tabular}{l}\na\\\\\n\\end{tabular}")
+  expect_error(store_table("<table><tr><td>a</td></tr></table>", "a"), "format")
+})
+
+test_that("tinytable tables (modelsummary) are exported", {
+  skip_if_not_installed("tinytable")
+  local_project()
+  tab = tinytable::tt(data.frame(a = "x", b = "y"))
+  store_table(tab, "a")
+  expect_in_file("tables/a.tex", "x & y")
+  expect_false(grepl("\\begin{table}", read("tables/a.tex"), fixed = TRUE))
+  store_table(tab, "a.html")
+  expect_in_file("tables/a.html", "<html")
+  expect_error(store_table(tab, "a.csv"), "csv")
+})
+
+test_that("a hint names arguments without effect on finished tables", {
+  local_project()
+  withr::local_options(paperready.hints = TRUE)
+  k = knitr::kable(example_data, format = "latex")
+  expect_no_message(store_table(k, "a"))
+  expect_message(store_table(k, "a", digits = 1), "digits.*has no effect")
+  expect_message(store_table(k, "a", digits = 1, escape = FALSE), "have no effect")
+})
+
+test_that("export = FALSE shows a preview and writes no file", {
+  local_project()
+  shown = NULL
+  withr::local_options(viewer = function(file) shown <<- readLines(file))
+  store_table(example_data, "a", export = FALSE)
+  expect_true(any(grepl("0.123", shown, fixed = TRUE)))
+  k = knitr::kable(example_data, format = "latex")
+  expect_output(store_table(k, "a", export = FALSE), "tabular")
+  expect_false(dir.exists("results"))
+})
+
+test_that("wrong inputs give an error", {
+  local_project()
+  expect_error(store_table(stats::lm(mpg ~ hp, mtcars), "a"), "finished table")
+  expect_error(store_table(example_data[0, ], "a"), "at least one row")
+  expect_error(store_table("text", "a"), "finished table")
+  nested = data.frame(a = 1:2)
+  nested$b = list(1, 2:3)
+  expect_error(store_table(nested, "a"), "single value")
+  for (digits in list(-1, 1.5, NA, "a", c(1, 2))){
+    expect_error(store_table(example_data, "a", digits = digits), "digits")
+  }
+})

@@ -1,3 +1,70 @@
+#' Export a plot
+#'
+#' Saves a ggplot or a base R plot as PDF or PNG. Folders, file names and
+#' versions are handled automatically.
+#'
+#' @details
+#' **ggplot:** save the plot as an object and pass it.
+#'
+#' **Base R plots:** draw the plot first, save it with
+#' [grDevices::recordPlot()] and pass the result (see the examples). Recorded
+#' plots only work in the R session in which they were created.
+#'
+#' The file format follows from the ending of `name`: `.pdf` (default) or
+#' `.png`. PDF files are vector graphics and can be scaled without loss of
+#' quality. PNG files are stored with 300 dpi.
+#'
+#' The default width of 7 inches and the golden ratio for the height are
+#' conventions of this package and can be changed in every call.
+#'
+#' @section Versions:
+#' If `overwrite = FALSE` and the file already exists, the existing file is not
+#' changed. The new version is stored in the subfolder `versions` with a time
+#' stamp, e.g. `versions/figure1_2026-12-27_104500.pdf`.
+#'
+#' @param plot A ggplot or a base R plot recorded with
+#'   [grDevices::recordPlot()].
+#' @param name Name of the file. The ending (`.pdf` or `.png`) sets the format,
+#'   without an ending the plot is stored as PDF. Use `/` to create subfolders,
+#'   e.g. `"chapter1/figure1"`.
+#' @param width,height Size of the plot in inches.
+#' @param export If `TRUE`, the file is written. If `FALSE`, the plot is only
+#'   shown. The default is set in [paperready_setup()].
+#' @param overwrite If `TRUE`, an existing file is overwritten. If `FALSE`, a
+#'   new version is stored (see below). The default is set in
+#'   [paperready_setup()].
+#' @param rm_spaces If `TRUE`, spaces in `name` are replaced with `_`, because
+#'   they often cause problems in LaTeX.
+#'
+#' @return `NULL`, invisibly. The function is called to write the file or to
+#'   show the plot.
+#'
+#' @seealso [store_table()], [paperready_setup()]
+#'
+#' @examples
+#' # files are stored in the working directory, here in a temporary folder
+#' old = setwd(tempdir())
+#'
+#' # base R plot: draw it, record it, store it
+#' plot(mtcars$hp, mtcars$mpg)
+#' my_plot = recordPlot()
+#' store_plot(my_plot, "figure1", export = FALSE)
+#'
+#' # ggplot
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
+#'   my_plot = ggplot2::ggplot(mtcars, ggplot2::aes(hp, mpg)) +
+#'     ggplot2::geom_point()
+#'
+#'   # stored in results/plots/figure2.pdf
+#'   store_plot(my_plot, "figure2")
+#'
+#'   # PNG in a subfolder with another size
+#'   store_plot(my_plot, "chapter1/figure2.png", width = 5, height = 5)
+#' }
+#'
+#' setwd(old)
+#'
+#' @export
 store_plot = function(plot, name, width = 7, height = width / 1.618, export = get_setting("export"), overwrite = get_setting("overwrite"), rm_spaces = TRUE){
 
   # check if export is TRUE or FALSE
@@ -52,4 +119,6 @@ store_plot = function(plot, name, width = 7, height = width / 1.618, export = ge
   } else{
     draw_plot(plot)
   }
-}    
+
+  invisible(NULL)
+}

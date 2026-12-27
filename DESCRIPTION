@@ -7,7 +7,7 @@ Description: Saves plots and tables with one simple command each, using consiste
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.0.0
+RoxygenNote: 7.3.1
 Imports: 
     cli,
     grDevices,
@@ -17,4 +17,7 @@ Imports:
     utils
 Suggests: 
     ggplot2,
-    tinytable
+    testthat (>= 3.0.0),
+    tinytable,
+    withr
+Config/testthat/edition: 3

@@ -1,3 +1,117 @@
+#' Export a table
+#'
+#' Saves a data frame or a finished table as LaTeX, HTML or CSV file. Folders,
+#' file names and versions are handled automatically.
+#'
+#' @details
+#' The type of the table is detected automatically:
+#'
+#' | Input | Treatment | Endings |
+#' |---|---|---|
+#' | data frame or tibble | formatted with horizontal lines | `.tex`, `.html`, `.csv` |
+#' | [knitr::kable()], also with `kableExtra` | exported as it is | format of the kable |
+#' | `modelsummary::modelsummary()` or `tinytable::tt()` | exported as it is | `.tex`, `.html` |
+#' | `stargazer::stargazer()` or other LaTeX or HTML code | exported as it is | format of the code |
+#'
+#' Regression models cannot be passed directly. Create the table first, e.g.
+#' with `modelsummary()`, and choose standard errors, stars and labels there.
+#'
+#' **Data frames:** numbers are rounded to `digits` decimal places, columns that
+#' only contain whole numbers are shown without decimal places. Row names are
+#' used as first column, automatic row numbers are dropped. Use `\n` for a line
+#' break inside a cell or a column name.
+#'
+#' **Finished tables:** `digits`, `leading_zero` and `escape` have no effect.
+#'
+#' The defaults (three digits, horizontal lines only, leading zero) are
+#' conventions of this package. They are inspired by the style guide of the
+#' American Economic Review, but do not guarantee that a table complies with it.
+#'
+#' @section Use in LaTeX:
+#' The files contain only the table itself, so title and label are added in the
+#' LaTeX document:
+#'
+#' ```
+#' \begin{table}
+#'   \centering
+#'   \caption{My title}
+#'   \label{tab:my_table}
+#'   \input{results/tables/my_table.tex}
+#' \end{table}
+#' ```
+#'
+#' If a finished table already has a title or a label, its `table` environment
+#' is kept. Include it with `\input{}` only.
+#'
+#' Required LaTeX packages:
+#'
+#' * data frames: `booktabs`, and `makecell` for line breaks in cells
+#' * `modelsummary` tables: `tabularray` and `xcolor`. If the table has a note
+#'   about significance stars, also use `\usepackage[T1]{fontenc}`.
+#' * kable tables: depends on the options, e.g. `booktabs`
+#'
+#' @section Versions:
+#' If `overwrite = FALSE` and the file already exists, the existing file is not
+#' changed. The new version is stored in the subfolder `versions` with a time
+#' stamp, e.g. `versions/table1_2026-12-27_104500.tex`.
+#'
+#' @param table A data frame or a finished table (see Details).
+#' @param name Name of the file. The ending (`.tex`, `.html` or `.csv`) sets the
+#'   format, without an ending the table is stored as `.tex`. Use `/` to create
+#'   subfolders, e.g. `"chapter1/table1"`.
+#' @param digits Number of decimal places for data frames, also in CSV files.
+#'   Use `NULL` to export the numbers without rounding.
+#' @param leading_zero If `FALSE`, the zero in front of the decimal point is
+#'   removed (`.357` instead of `0.357`).
+#' @param escape If `TRUE`, special characters such as `%`, `_` and `&` are
+#'   escaped, so that they are shown correctly in LaTeX and HTML. Use `FALSE` if
+#'   the table contains LaTeX code, e.g. formulas.
+#' @param export If `TRUE`, the file is written. If `FALSE`, the table is only
+#'   shown as a preview in the viewer. The LaTeX code of kable and `stargazer`
+#'   tables is shown in the console. The default is set in
+#'   [paperready_setup()].
+#' @param overwrite If `TRUE`, an existing file is overwritten. If `FALSE`, a
+#'   new version is stored (see below). The default is set in
+#'   [paperready_setup()].
+#' @param rm_spaces If `TRUE`, spaces in `name` are replaced with `_`, because
+#'   they often cause problems in LaTeX.
+#'
+#' @return `NULL`, invisibly. The function is called to write the file or to
+#'   show the table.
+#'
+#' @seealso [store_plot()], [paperready_setup()]
+#'
+#' @examples
+#' # files are stored in the working directory, here in a temporary folder
+#' old = setwd(tempdir())
+#'
+#' my_table = data.frame(
+#'   Variable = c("Miles per gallon", "Weight\n(1,000 lbs)"),
+#'   Mean = c(mean(mtcars$mpg), mean(mtcars$wt)),
+#'   N = c(32, 32)
+#' )
+#'
+#' # stored in results/tables/summary.tex
+#' store_table(my_table, "summary")
+#'
+#' # other formats and digits
+#' store_table(my_table, "summary.html")
+#' store_table(my_table, "summary.csv", digits = 1)
+#'
+#' # finished kable table
+#' my_kable = knitr::kable(my_table, format = "latex", booktabs = TRUE)
+#' store_table(my_kable, "chapter1/summary")
+#'
+#' \dontrun{
+#' # regression table
+#' my_model = lm(mpg ~ hp, data = mtcars)
+#' my_table = modelsummary::modelsummary(my_model)
+#' store_table(my_table, "regression")
+#' }
+#'
+#' setwd(old)
+#'
+#' @export
 store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TRUE, export = get_setting("export"), overwrite = get_setting("overwrite"), rm_spaces = TRUE){
 
   # check if export is TRUE or FALSE
