@@ -68,7 +68,7 @@
 #' @seealso [store_plot()], [paperready_setup()]
 #'
 #' @examples
-#' \dontrun{
+#' \dontshow{old = setwd(tempdir())}
 #' # data frame, stored as .tex by default
 #' store_table(mtcars, "cars")
 #'
@@ -91,17 +91,18 @@
 #'
 #' # regression tables
 #' my_model = lm(mpg ~ hp, data = mtcars)
-#'
+#' @examplesIf requireNamespace("modelsummary", quietly = TRUE)
 #' # with modelsummary
 #' library(modelsummary)
 #' my_table = modelsummary(my_model)
 #' store_table(my_table, "regression_modelsummary")
-#'
+#' @examplesIf requireNamespace("stargazer", quietly = TRUE)
 #' # with stargazer
 #' library(stargazer)
 #' my_table = stargazer(my_model)
 #' store_table(my_table, "regression_stargazer")
-#' }
+#' @examples
+#' \dontshow{setwd(old)}
 #'
 #' @export
 store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TRUE, export = get_setting("export"), overwrite = get_setting("overwrite"), rm_spaces = TRUE){

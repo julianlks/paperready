@@ -38,8 +38,12 @@
 #'
 #' @seealso [store_table()], [paperready_setup()]
 #'
-#' @examples
-#' \dontrun{
+#' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
+#' \dontshow{
+#' old = setwd(tempdir())
+#' if (dev.cur() == 1) dev.new()
+#' dev.control("enable")
+#' }
 #' # ggplot
 #' library(ggplot2)
 #' my_plot = ggplot(mtcars, aes(hp, mpg)) + geom_point()
@@ -58,7 +62,7 @@
 #'
 #' # only show the plot
 #' store_plot(my_plot, "figure2", export = FALSE)
-#' }
+#' \dontshow{setwd(old)}
 #'
 #' @export
 store_plot = function(plot, name, width = 7, height = width / 1.618, export = get_setting("export"), overwrite = get_setting("overwrite"), rm_spaces = TRUE){

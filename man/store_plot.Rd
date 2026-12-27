@@ -62,7 +62,12 @@ The same applies to subfolders, e.g.
 }
 
 \examples{
-\dontrun{
+\dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
+\dontshow{
+old = setwd(tempdir())
+if (dev.cur() == 1) dev.new()
+dev.control("enable")
+}
 # ggplot
 library(ggplot2)
 my_plot = ggplot(mtcars, aes(hp, mpg)) + geom_point()
@@ -81,8 +86,8 @@ store_plot(my_plot, "figure2", width = 5, height = 5)
 
 # only show the plot
 store_plot(my_plot, "figure2", export = FALSE)
-}
-
+\dontshow{setwd(old)}
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=store_table]{store_table()}}, \code{\link[=paperready_setup]{paperready_setup()}}

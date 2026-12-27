@@ -97,7 +97,7 @@ The same applies to subfolders, e.g.
 }
 
 \examples{
-\dontrun{
+\dontshow{old = setwd(tempdir())}
 # data frame, stored as .tex by default
 store_table(mtcars, "cars")
 
@@ -120,17 +120,19 @@ store_table(my_table, "cars_kable")
 
 # regression tables
 my_model = lm(mpg ~ hp, data = mtcars)
-
+\dontshow{if (requireNamespace("modelsummary", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # with modelsummary
 library(modelsummary)
 my_table = modelsummary(my_model)
 store_table(my_table, "regression_modelsummary")
-
+\dontshow{\}) # examplesIf}
+\dontshow{if (requireNamespace("stargazer", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 # with stargazer
 library(stargazer)
 my_table = stargazer(my_model)
 store_table(my_table, "regression_stargazer")
-}
+\dontshow{\}) # examplesIf}
+\dontshow{setwd(old)}
 
 }
 \seealso{

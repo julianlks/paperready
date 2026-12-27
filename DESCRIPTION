@@ -19,6 +19,8 @@ Imports:
     utils
 Suggests: 
     ggplot2,
+    modelsummary,
+    stargazer,
     testthat (>= 3.0.0),
     tinytable,
     withr
