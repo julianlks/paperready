@@ -22,6 +22,17 @@ not_logical = function(variable, name, call = parent.frame()){
   }
 }  
 
+# full path of the results folder for messages, the home folder is shortened to ~
+full_path = function(dir){
+
+  path = file.path(getwd(), dir)
+  home = path.expand("~")
+
+  if (startsWith(path, paste0(home, "/"))){path = paste0("~", substring(path, nchar(home) + 1))}
+
+  path
+}
+
 # check if a folder was chosen in the setup, files must not be written without it
 check_dir = function(call = parent.frame()){
 
@@ -123,6 +134,15 @@ check_name = function(name, type, rm_spaces, call = parent.frame()){
 
   allowed = formats[[type]]
 
+  # remove spaces at the edges (start, end, next to / and before the ending), replace all others with _
+  original = name
+  if (is.character(name) && identical(rm_spaces, TRUE)){
+    name = gsub("^ +| +$", "", name)
+    name = gsub(" */ *", "/", name)
+    name = sub(" +([.][[:alnum:]]+)$", "\\1", name)
+    name = gsub(" ", "_", name, fixed = TRUE)
+  }
+
   # check if name is character (no NA_character_) of length 1, not empty, in right format, and is only stored in subfolders
   if (!is.character(name)){
     cli::cli_abort(c(
@@ -164,11 +184,10 @@ check_name = function(name, type, rm_spaces, call = parent.frame()){
     call = call)
   }
 
-  # replace spaces with _
-  if (grepl(" ", name, fixed = TRUE) && identical(rm_spaces, TRUE)){
-    name = gsub(" ", "_", name, fixed = TRUE)
+  # inform user if spaces were removed or replaced
+  if (name != original){
     cli::cli_inform(c(
-      "!" = "Spaces in {.arg name} were replaced with _: {.val {name}}.",
+      "!" = "Spaces in {.arg name} were removed or replaced with _: {.val {name}}.",
       "i" = "If spaces should be kept, choose {.code rm_spaces = FALSE}."),
       .frequency = "once", .frequency_id = "remove_spaces")
   }

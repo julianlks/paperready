@@ -63,7 +63,8 @@
 #' @param overwrite If `TRUE`, an existing file is overwritten. If `FALSE`, a
 #'   new version is stored (see below). The default is set in
 #'   [paperready_setup()].
-#' @param rm_spaces If `TRUE`, spaces in `name` are replaced with `_`.
+#' @param rm_spaces If `TRUE`, spaces in `name` are replaced with `_`. Spaces at
+#'   the start, at the end and next to `/` are removed.
 #'
 #' @return No return value, called to store or show the table.
 #'

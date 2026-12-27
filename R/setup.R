@@ -116,7 +116,7 @@ paperready_setup = function(dir, export = TRUE, overwrite = TRUE, hints = TRUE){
     if (length(setup_changes) == 0){
       cli::cli_inform(c(
         "i" = "Using default settings.",
-        "i" = "Results are stored in {.path {dir}} with subfolders for tables and plots.",
+        "i" = "Results are stored in {.path {full_path(dir)}} with subfolders for tables and plots.",
         "i" = "Existing files are overwritten. Use {.code overwrite = FALSE} to keep them."))
     
     # message whenever settings differ from default, conditional on export settings 
@@ -125,7 +125,7 @@ paperready_setup = function(dir, export = TRUE, overwrite = TRUE, hints = TRUE){
       changed = paste0(names(setup_changes), " = ", unlist(setup_changes))
 
       if (identical(export, TRUE)){
-        export_info = "Results are stored in {.path {dir}} with subfolders for tables and plots."
+        export_info = "Results are stored in {.path {full_path(dir)}} with subfolders for tables and plots."
       } else {
         export_info = "Export is off. Plots and tables are only shown as a preview, no files are written."
       }

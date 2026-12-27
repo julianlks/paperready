@@ -39,7 +39,8 @@ shown. The default is set in \code{\link[=paperready_setup]{paperready_setup()}}
 new version is stored (see below). The default is set in
 \code{\link[=paperready_setup]{paperready_setup()}}.}
 
-\item{rm_spaces}{If \code{TRUE}, spaces in \code{name} are replaced with \verb{_}.}
+\item{rm_spaces}{If \code{TRUE}, spaces in \code{name} are replaced with \verb{_}. Spaces at
+the start, at the end and next to \code{/} are removed.}
 }
 \value{
 No return value, called to store or show the table.
