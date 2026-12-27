@@ -2,7 +2,6 @@
 defaults = list(
   export = TRUE, 
   dir = "results", 
-  style = "aea", 
   overwrite = TRUE, 
   hints = TRUE)
 
@@ -336,26 +335,6 @@ remove_table_environment = function(code){
   }
 
   code
-}
-
-# number of columns of a finished table, NA if it cannot be read (the export must not fail because of this)
-count_columns = function(table, type){
-  tryCatch({
-    if (type == "kable"){
-      as.numeric(kableExtra::magic_mirror(table)$ncol)[1]
-    } else if (type == "tinytable"){
-      ncol(table)
-    } else {
-      # most cells in one row, separated by & (but not \\&) in LaTeX and starting with <td in HTML
-      if (table_format(table, type) == "latex"){
-        rows = unlist(strsplit(table, "\n", fixed = TRUE))
-        max(lengths(regmatches(rows, gregexpr("(?<!\\\\)&", rows, perl = TRUE)))) + 1
-      } else {
-        rows = unlist(strsplit(paste(table, collapse = ""), "<tr", fixed = TRUE))
-        max(lengths(regmatches(rows, gregexpr("<td", rows, fixed = TRUE))))
-      }
-    }
-  }, error = function(e) NA)
 }
 
 # complete HTML page around the table, needed for umlauts (and for the horizontal lines if add_lines = TRUE)

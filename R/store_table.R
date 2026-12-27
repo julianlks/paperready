@@ -89,9 +89,6 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
         "i" = "{.arg {ignored}} {?has/have} no effect, because {.arg table} is already a {if (type == 'kable') 'kable' else 'finished'} table."))
     }
 
-    # read the number of columns from the finished table
-    n_columns = count_columns(table, type)
-
   } else {
 
     # use row names as first column, automatic row numbers (1, 2, 3, ...) are dropped
@@ -111,15 +108,6 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
         table[[i]] = format_numbers(table[[i]], digits = digits, leading_zero = leading_zero)
       }
     }
-
-    n_columns = ncol(table)
-  }
-
-  # warn if the table is too wide for the AEA guidelines
-  if (isTRUE(n_columns > 9)){
-    cli::cli_warn(c(
-      "The table has {n_columns} columns.",
-      "i" = "The AEA guidelines allow at most 9 columns, including the row labels."))
   }
 
   if (identical(export, TRUE)){

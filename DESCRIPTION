@@ -1,9 +1,9 @@
 Package: paperready
-Title: Export Plots and Tables in AEA Journal Style 
+Title: Export Plots and Tables for Research Papers
 Version: 0.0.0.9000
 Authors@R: 
     person(given = "Julian", family = "Bach", email =  "julianbach1@gmx.net", role = c("aut", "cre"))
-Description: Saves plots and tables to files in a consistent format that follows the style guide of the American Economic Association (AEA). Supports 'ggplot2' and base R plots as well as data frames and finished tables created with 'knitr', 'modelsummary' or 'stargazer'. Results can be directly included in a paper. 
+Description: Saves plots and tables with one simple command each, using consistent folders, file names and formats. Existing files can be kept as time-stamped versions. Supports 'ggplot2' and base R plots as well as data frames and finished tables created with 'knitr', 'modelsummary' or 'stargazer'. Results can be directly included in a paper. 
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
