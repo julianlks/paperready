@@ -76,6 +76,23 @@ draw_plot = function(plot){
   }
 }
 
+# draw the plot in a temporary pdf or png file and return its path
+draw_file = function(plot, width, height, ending){
+
+  file = tempfile(fileext = ending)
+
+  if (ending == ".pdf"){
+    grDevices::pdf(file, width = width, height = height)
+  } else {
+    grDevices::png(file, width = width, height = height, res = 300, units = "in")
+  }
+  on.exit(grDevices::dev.off())
+
+  draw_plot(plot)
+
+  file
+}
+
 # allowed file formats, the first one is used if name has no ending
 formats = list(
   plot = c(".pdf", ".png"),
@@ -105,6 +122,12 @@ check_name = function(name, type, rm_spaces, call = parent.frame()){
   } else if (name == ""){
     cli::cli_abort(c(
     "{.arg name} must not be empty."),
+    call = call)
+  } else if (endsWith(name, "/")){
+    cli::cli_abort(c(
+    "{.arg name} must end with the name of the file.",
+    "x" = "You supplied {.val {name}}.",
+    "i" = "Add a name after {.val /}, i.e. {.val {name}{type}1}."),
     call = call)
   } else if (!tools::file_ext(name) %in% c(sub(".", "", allowed, fixed = TRUE), "")){
     cli::cli_abort(c(
@@ -267,6 +290,9 @@ build_table = function(table, is_number, format, escape){
     if (identical(escape, TRUE)){table[[i]] = escape_text(table[[i]], format)}
     table[[i]] = break_lines(table[[i]], format, align = align[i])
   }
+
+  # a * at the beginning of a row would be dropped by LaTeX
+  if (format == "latex"){table[[1]] = sub("^\\*", "{}*", table[[1]])}
 
   if (identical(escape, TRUE)){header = escape_text(header, format)}
   for (i in seq_along(header)){

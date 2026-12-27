@@ -126,3 +126,9 @@ test_that("tables of data frames work without LaTeX packages", {
   store_table(knitr::kable(example_data, format = "latex", booktabs = TRUE), "c")
   expect_false(grepl("providecommand", read("tables/c.tex"), fixed = TRUE))
 })
+
+test_that("a star at the beginning of a row is kept in LaTeX", {
+  local_project()
+  store_table(data.frame(a = c("x", "*y")), "a")
+  expect_in_file("tables/a.tex", "{}*y")
+})

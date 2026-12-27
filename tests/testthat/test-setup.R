@@ -28,5 +28,6 @@ test_that("wrong inputs give an error", {
   expect_error(paperready_setup(dir = NA_character_), "NA")
   expect_error(paperready_setup(dir = ""), "empty")
   expect_error(paperready_setup(dir = "a/b"), "single folder")
+  expect_error(paperready_setup(dir = ".."), "single folder")
   expect_error(paperready_setup(dir = "a\\b"), "single folder")
 })
