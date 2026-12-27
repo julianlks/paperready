@@ -30,7 +30,7 @@ store_plot(my_plot, "figure1.pdf")
 store_table(my_table, "table1.tex")
 ```
 
-After running the script a second time:
+After running the script a second time with `overwrite = FALSE`:
 
 ```
 results/
@@ -46,7 +46,7 @@ results/
 
 ### Versions
 
-With `overwrite = FALSE`, existing files are never changed. Each new version is stored with a time stamp in the folder `versions`, right next to the original. All versions are normal files, so you can open and compare them at any time.
+With `overwrite = FALSE`, existing files are never changed. Each new version is stored with a time stamp in the folder `versions`, right next to the original.
 
 ### Previews
 
