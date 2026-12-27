@@ -5,6 +5,8 @@
 #' @details
 #' Only data frames and tibbles are formatted, using `digits`, `leading_zero`
 #' and `escape`. All other tables are already finished and exported unchanged.
+#' Only `escape` also works for tables from `modelsummary()`, where formulas such
+#' as `$x_1$` are kept.
 #'
 #' Possible formats:
 #'
@@ -189,7 +191,7 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
   if (is_finished){
 
     # hint if arguments were specified that have no effect on a finished table
-    ignored = c("digits", "leading_zero", "escape")[c(!missing(digits), !missing(leading_zero), !missing(escape))]
+    ignored = c("digits", "leading_zero", "escape")[c(!missing(digits), !missing(leading_zero), !missing(escape) && type != "tinytable")]
 
     if (length(ignored) > 0 && identical(get_setting("hints"), TRUE)){
       cli::cli_inform(c(
@@ -227,7 +229,7 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
       utils::write.csv(table, path, row.names = FALSE, quote = which(!is_number), fileEncoding = "UTF-8")
     } else {
       if (is_finished){
-        table = finished_table(table, type = type, format = needed_format)
+        table = finished_table(table, type = type, format = needed_format, escape = escape)
       } else {
         table = build_table(table, is_number = is_number, format = c(tex = "latex", html = "html")[[ext]], escape = escape)
       }
@@ -246,10 +248,10 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
 
     # preview: finished LaTeX code in the console, everything else in the viewer
     if (is_finished && ext == "tex" && type != "tinytable"){
-      cat(finished_table(table, type = type, format = "latex"), sep = "\n")
+      cat(finished_table(table, type = type, format = "latex", escape = escape), sep = "\n")
     } else {
       if (is_finished){
-        table = finished_table(table, type = type, format = "html")
+        table = finished_table(table, type = type, format = "html", escape = escape)
       } else {
         table = build_table(table, is_number = is_number, format = "html", escape = escape)
       }

@@ -132,3 +132,27 @@ test_that("a star at the beginning of a row is kept in LaTeX", {
   store_table(data.frame(a = c("x", "*y")), "a")
   expect_in_file("tables/a.tex", "{}*y")
 })
+
+test_that("special characters are escaped outside of formulas", {
+  expect_equal(escape_outside_formulas("gdp_growth"), "gdp\\_growth")
+  expect_equal(escape_outside_formulas("I(x^2) 5% #1 A & B"), "I(x\\textasciicircum{}2) 5\\% \\#1 A \\& B")
+  expect_equal(escape_outside_formulas("$\\beta_1$ of gdp_growth"), "$\\beta_1$ of gdp\\_growth")
+  expect_equal(escape_outside_formulas("$a_1$ and $b^2$"), "$a_1$ and $b^2$")
+  expect_equal(escape_outside_formulas("gdp\\_growth"), "gdp\\_growth")
+  expect_equal(escape_outside_formulas("price_1 in $"), "price\\_1 in \\$")
+  expect_equal(escape_outside_formulas(c("", NA, "2.055***", " a ")), c("", NA, "2.055***", " a "))
+})
+
+test_that("tinytable tables are escaped in LaTeX", {
+  skip_if_not_installed("tinytable")
+  local_project()
+  tab = tinytable::tt(data.frame("x_1" = c("gdp_growth", "$\\beta_1$")))
+  store_table(tab, "a")
+  expect_in_file("tables/a.tex", "x\\_1")
+  expect_in_file("tables/a.tex", "gdp\\_growth")
+  expect_in_file("tables/a.tex", "$\\beta_1$")
+  store_table(tab, "b", escape = FALSE)
+  expect_in_file("tables/b.tex", "gdp_growth")
+  store_table(tab, "c.html")
+  expect_in_file("tables/c.html", "gdp_growth")
+})

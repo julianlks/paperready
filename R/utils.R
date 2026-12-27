@@ -288,6 +288,52 @@ escape_text = function(text, format){
   text
 }
 
+# put a \ in front of special LaTeX characters, but keep formulas ($...$) and characters that are already escaped
+escape_outside_formulas = function(text){
+
+  text = as.character(text)
+
+  for (i in seq_along(text)){
+
+    if (is.na(text[i])){next}
+
+    # odd parts are normal text, even parts are formulas
+    parts = strsplit(paste0(text[i], " "), "(?<!\\\\)\\$", perl = TRUE)[[1]]
+
+    # a single $ is no formula
+    if (length(parts) %% 2 == 0){
+      last = length(parts)
+      parts = c(parts[seq_len(last - 2)], paste0(parts[last - 1], "\\$", parts[last]))
+    }
+
+    for (j in seq(1, length(parts), by = 2)){
+      parts[j] = gsub("(?<!\\\\)([#%&_])", "\\\\\\1", parts[j], perl = TRUE)
+      parts[j] = gsub("(?<!\\\\)\\^", "\\\\textasciicircum{}", parts[j], perl = TRUE)
+    }
+
+    text[i] = sub(" $", "", paste(parts, collapse = "$"))
+  }
+
+  text
+}
+
+# escape all texts of a tinytable (modelsummary does not do this, names such as gdp_growth would give an error in LaTeX)
+escape_tinytable = function(table){
+
+  table = tinytable::format_tt(table, fn = escape_outside_formulas)
+
+  # not every table has all of these parts
+  for (part in c("colnames", "caption", "notes", "groupi", "groupj")){
+    table = tryCatch({
+      new_table = tinytable::format_tt(table, i = part, fn = escape_outside_formulas)
+      tinytable::save_tt(new_table, output = "latex")
+      new_table
+    }, error = function(e) table)
+  }
+
+  table
+}
+
 # turn \n into a line break inside the cell (align is "l" or "r")
 break_lines = function(text, format, align){
 
@@ -352,9 +398,10 @@ table_format = function(table, type){
 }
 
 # LaTeX or HTML code of a finished table
-finished_table = function(table, type, format){
+finished_table = function(table, type, format, escape){
 
   if (type == "tinytable"){
+    if (format == "latex" && identical(escape, TRUE)){table = escape_tinytable(table)}
     table = tinytable::save_tt(table, output = format)
   }
 
