@@ -83,7 +83,7 @@ test_that("tinytable tables (modelsummary) are exported", {
   expect_error(store_table(tab, "a.csv"), "csv")
 })
 
-test_that("a hint names arguments without effect on finished tables", {
+test_that("a hint names arguments without effect on formatted tables", {
   local_project()
   withr::local_options(paperready.hints = TRUE)
   k = knitr::kable(example_data, format = "latex")
@@ -105,9 +105,9 @@ test_that("export = FALSE shows a preview and writes no file", {
 
 test_that("wrong inputs give an error", {
   local_project()
-  expect_error(store_table(stats::lm(mpg ~ hp, mtcars), "a"), "finished table")
+  expect_error(store_table(stats::lm(mpg ~ hp, mtcars), "a"), "formatted table")
   expect_error(store_table(example_data[0, ], "a"), "at least one row")
-  expect_error(store_table("text", "a"), "finished table")
+  expect_error(store_table("text", "a"), "formatted table")
   nested = data.frame(a = 1:2)
   nested$b = list(1, 2:3)
   expect_error(store_table(nested, "a"), "single value")
@@ -138,7 +138,7 @@ test_that("special characters are escaped outside of formulas and commands", {
 
   # text in the LaTeX file for a text in a tinytable
   escaped = function(text){
-    code = finished_table(tinytable::tt(data.frame(a = text, b = 1)), type = "tinytable", format = "latex", escape = TRUE)
+    code = formatted_table(tinytable::tt(data.frame(a = text, b = 1)), type = "tinytable", format = "latex", escape = TRUE)
     sub(" & 1 \\\\\\\\$", "", code[grep(" & 1 ", code, fixed = TRUE)])
   }
 

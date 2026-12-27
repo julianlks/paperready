@@ -401,7 +401,7 @@ table_type = function(table){
   }
 }
 
-# format of a finished table: "latex" or "html" (a tinytable can be exported as both)
+# format of a formatted table: "latex" or "html" (a tinytable can be exported as both)
 table_format = function(table, type){
   if (type == "kable"){
     attr(table, "format")
@@ -414,8 +414,8 @@ table_format = function(table, type){
   }
 }
 
-# LaTeX or HTML code of a finished table
-finished_table = function(table, type, format, escape){
+# LaTeX or HTML code of a formatted table
+formatted_table = function(table, type, format, escape){
 
   # modelsummary does not escape names such as gdp_growth, they would give an error in LaTeX
   escape_names = type == "tinytable" && format == "latex" && identical(escape, TRUE)
@@ -468,7 +468,7 @@ add_latex_commands = function(code){
 # complete HTML page around the table, needed for umlauts (and for the horizontal lines if add_lines = TRUE)
 html_page = function(table, add_lines){
 
-  # some finished tables are already a complete page
+  # some formatted tables are already a complete page
   if (any(grepl("<html", table, fixed = TRUE))){return(as.character(table))}
 
   style = c()

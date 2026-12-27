@@ -1,10 +1,10 @@
 #' Export a table
 #'
-#' Saves a data frame or a finished table as LaTeX, HTML or CSV file.
+#' Saves a data frame or a formatted table as LaTeX, HTML or CSV file.
 #'
 #' @details
 #' Only data frames and tibbles are formatted, using `digits`, `leading_zero`
-#' and `escape`. All other tables are already finished and exported unchanged.
+#' and `escape`. All other tables are already formatted and exported unchanged.
 #' Only `escape` also works for `.tex` files of tables from `modelsummary()`,
 #' where formulas such as `$x_1$` are kept.
 #'
@@ -27,7 +27,7 @@
 #' \end{table}
 #' ```
 #'
-#' If a finished table already has a title or label, use only `\input{}`.
+#' If a formatted table already has a title or label, use only `\input{}`.
 #'
 #' Use `\n` for a line break in a cell of a data frame.
 #'
@@ -47,7 +47,7 @@
 #' The same applies to subfolders, e.g.
 #' `results/tables/chapter1/versions/`.
 #'
-#' @param table A data frame or a finished table (see Details).
+#' @param table A data frame or a formatted table (see Details).
 #' @param name Name of the file. The ending (`.tex`, `.html` or `.csv`) sets the
 #'   format, without an ending the table is stored as `.tex`. Use `/` to create
 #'   a subfolder within `results/tables/`, e.g. `"chapter1/table1"`.
@@ -138,33 +138,33 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
   name = check_name(name, type = "table", rm_spaces = rm_spaces)
   ext = tools::file_ext(name)
 
-  # check if table is a data frame or a finished table (kable, tinytable from modelsummary, code from stargazer)
+  # check if table is a data frame or a formatted table (kable, tinytable from modelsummary, code from stargazer)
   type = table_type(table)
-  is_finished = type != "data frame"
+  is_formatted = type != "data frame"
 
   if (type == "unknown"){
     table_input = deparse1(substitute(table))
     cli::cli_abort(c(
-      "{.arg table} must be a data frame or a finished table.",
+      "{.arg table} must be a data frame or a formatted table.",
       "x" = "{.code {table_input}} is of class {.val {class(table)}}.",
-      "i" = "Create a finished table with {.fun modelsummary}, {.fun stargazer} or {.fun kable}."))
+      "i" = "Create a formatted table with {.fun modelsummary}, {.fun stargazer} or {.fun kable}."))
   }
 
-  if (is_finished){
+  if (is_formatted){
 
-    # check if the format of the table fits to the ending, a finished table cannot be converted
+    # check if the format of the table fits to the ending, a formatted table cannot be converted
     formats_table = table_format(table, type)
     needed_format = c(tex = "latex", html = "html", csv = "csv")[[ext]]
 
     if (ext == "csv"){
       endings = c(latex = ".tex", html = ".html")[formats_table]
       cli::cli_abort(c(
-        "A finished table cannot be exported as {.val .csv}.",
+        "A formatted table cannot be exported as {.val .csv}.",
         "i" = "Use {.or {.val {endings}}} instead or pass a data frame."))
     } else if (!needed_format %in% formats_table){
       argument = if (type == "kable") "format" else "type"
       cli::cli_abort(c(
-        "The format of the finished table must match the ending of {.arg name}.",
+        "The format of {.arg table} must match the ending of {.arg name}.",
         "x" = "The table has the format {.val {formats_table}}, but {.arg name} ends with {.val .{ext}}.",
         "i" = "Create the table with {.code {argument} = \"{needed_format}\"} or change the ending."))
     }
@@ -191,14 +191,14 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
     }
   }
 
-  if (is_finished){
+  if (is_formatted){
 
-    # hint if arguments were specified that have no effect on a finished table (escape works for tinytable in LaTeX)
+    # hint if arguments were specified that have no effect on a formatted table (escape works for tinytable in LaTeX)
     ignored = c("digits", "leading_zero", "escape")[c(!missing(digits), !missing(leading_zero), !missing(escape) && !(type == "tinytable" && ext == "tex"))]
 
     if (length(ignored) > 0 && identical(get_setting("hints"), TRUE)){
       cli::cli_inform(c(
-        "i" = "{.arg {ignored}} {?has/have} no effect, because {.arg table} is already a {if (type == 'kable') 'kable' else 'finished'} table."))
+        "i" = "{.arg {ignored}} {?has/have} no effect, because {.arg table} is already formatted."))
     }
 
   } else {
@@ -231,8 +231,8 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
     if (ext == "csv"){
       utils::write.csv(table, temp_file, row.names = FALSE, quote = which(!is_number), fileEncoding = "UTF-8")
     } else {
-      if (is_finished){
-        table = finished_table(table, type = type, format = needed_format, escape = escape)
+      if (is_formatted){
+        table = formatted_table(table, type = type, format = needed_format, escape = escape)
       } else {
         table = build_table(table, is_number = is_number, format = c(tex = "latex", html = "html")[[ext]], escape = escape)
       }
@@ -240,9 +240,9 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
         hint_latex_packages(type)
         # remove the empty line that kable adds at the top
         table = sub("^\n+", "", paste(table, collapse = "\n"))
-        if (!is_finished){table = add_latex_commands(table)}
+        if (!is_formatted){table = add_latex_commands(table)}
       } else {
-        table = html_page(table, add_lines = !is_finished)
+        table = html_page(table, add_lines = !is_formatted)
       }
       writeLines(enc2utf8(as.character(table)), temp_file, useBytes = TRUE)
     }
@@ -254,16 +254,16 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
 
   } else {
 
-    # preview: finished LaTeX code in the console, everything else in the viewer
-    if (is_finished && ext == "tex" && type != "tinytable"){
-      cat(finished_table(table, type = type, format = "latex", escape = escape), sep = "\n")
+    # preview: LaTeX code of formatted tables in the console, everything else in the viewer
+    if (is_formatted && ext == "tex" && type != "tinytable"){
+      cat(formatted_table(table, type = type, format = "latex", escape = escape), sep = "\n")
     } else {
-      if (is_finished){
-        table = finished_table(table, type = type, format = "html", escape = escape)
+      if (is_formatted){
+        table = formatted_table(table, type = type, format = "html", escape = escape)
       } else {
         table = build_table(table, is_number = is_number, format = "html", escape = escape)
       }
-      show_table(table, add_lines = !is_finished)
+      show_table(table, add_lines = !is_formatted)
     }
   }
 
