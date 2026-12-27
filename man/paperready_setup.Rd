@@ -51,9 +51,7 @@ Files are stored in the current working directory (see \code{\link[=getwd]{getwd
 \item tables in \verb{<dir>/tables/}
 }
 
-Missing folders are created automatically. Without a setup, you are asked once
-before the folder \code{results} is created. Scripts that cannot ask, e.g. when
-rendering a document, need a setup or an existing folder \code{results}.
+Missing folders are created automatically.
 }
 
 \examples{

@@ -68,10 +68,7 @@
 #' @seealso [store_plot()], [paperready_setup()]
 #'
 #' @examples
-#' \dontshow{
-#' old = setwd(tempdir())
-#' dir.create("results", showWarnings = FALSE)
-#' }
+#' \dontshow{old = setwd(tempdir())}
 #' # data frame, stored as .tex by default
 #' store_table(mtcars, "cars")
 #'
@@ -221,9 +218,6 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
   }
 
   if (identical(export, TRUE)){
-
-    # ask before the results folder is created if no setup ran
-    check_folder()
 
     # create the folders and the path (time-stamped version if overwrite = FALSE)
     path = build_path(name, type = "table", overwrite = overwrite)

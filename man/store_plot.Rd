@@ -65,7 +65,6 @@ The same applies to subfolders, e.g.
 \dontshow{if (requireNamespace("ggplot2", quietly = TRUE)) (if (getRversion() >= "3.4") withAutoprint else force)(\{ # examplesIf}
 \dontshow{
 old = setwd(tempdir())
-dir.create("results", showWarnings = FALSE)
 if (dev.cur() == 1) dev.new()
 dev.control("enable")
 }

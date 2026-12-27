@@ -40,8 +40,6 @@ results/
     └── table1.tex
 ```
 
-The setup is optional. Without it, the default settings are used and you are asked once before the folder `results` is created.
-
 ### Versions
 
 The integrated version system keeps your old results. When you run the script again, existing files are not changed. Each new version is stored with a time stamp in the folder `versions`, right next to the original:

@@ -40,43 +40,6 @@ hint_no_setup = function(){
   }
 }
 
-# TRUE if a user can answer questions in the console
-can_ask = function(){
-  interactive()
-}
-
-# ask a yes or no question, TRUE if the answer is yes
-ask_user = function(question){
-  utils::menu(c("Yes", "No"), title = question) == 1
-}
-
-# without a setup, ask before the results folder is created (CRAN does not allow writing files without permission)
-# if the folder exists, the user agreed before
-check_folder = function(call = parent.frame()){
-
-  dir = get_setting("dir")
-
-  if (identical(setup_done(), FALSE) && !dir.exists(dir)){
-
-    if (can_ask()){
-      allowed = ask_user(paste0("Create the folder '", dir, "' in ", getwd(), "?"))
-      help = "To choose another folder, use {.code paperready_setup(dir = \"my_folder\")}."
-    } else {
-      allowed = FALSE
-      help = "Add {.code paperready_setup(dir = \"{dir}\")} at the top of your script."
-    }
-
-    if (!allowed){
-      cli::cli_abort(c(
-        "The folder {.path {dir}} does not exist and was not created. No file was written.",
-        "i" = help),
-        call = call)
-    }
-
-    dir.create(dir)
-  }
-}
-
 # inform user once which LaTeX packages the exported tables need or should use (depends on the type of the table)
 hint_latex_packages = function(type){
 
