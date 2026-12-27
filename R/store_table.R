@@ -1,3 +1,109 @@
+#' Export a table
+#'
+#' Saves a data frame or a finished table as LaTeX, HTML or CSV file.
+#'
+#' @details
+#' Only data frames and tibbles are formatted, using `digits`, `leading_zero`
+#' and `escape`. All other tables are already finished and exported unchanged.
+#'
+#' Possible formats:
+#'
+#' * data frames and tibbles: `.tex`, `.html`, `.csv`
+#' * `modelsummary()` and `tinytable::tt()`: `.tex`, `.html`
+#' * `kable()`, `stargazer()` and other LaTeX or HTML code: `.tex` or `.html`,
+#'   depending on how the table was created
+#'
+#' @section Use in LaTeX:
+#' The file contains only the table. Add title and label in your document:
+#'
+#' ```
+#' \begin{table}
+#'   \centering
+#'   \caption{My title}
+#'   \label{tab:table1}
+#'   \input{results/tables/table1.tex}
+#' \end{table}
+#' ```
+#'
+#' If a finished table already has a title or label, use only `\input{}`.
+#'
+#' Use `\n` for a line break in a cell of a data frame.
+#'
+#' LaTeX packages:
+#'
+#' * data frames: none required, `booktabs` and `makecell` recommended
+#' * `modelsummary()`: `tabularray`, `xcolor`
+#'
+#' @section Versions:
+#' If `overwrite = FALSE` and the file already exists, the existing file is not
+#' changed. The new version gets a time stamp and is stored in a folder
+#' `versions`, which is created next to the existing file:
+#'
+#' * existing file: `results/tables/table1.tex`
+#' * new version: `results/tables/versions/table1_2026-12-27_104500.tex`
+#'
+#' The same applies to subfolders, e.g.
+#' `results/tables/chapter1/versions/`.
+#'
+#' @param table A data frame or a finished table (see Details).
+#' @param name Name of the file. The ending (`.tex`, `.html` or `.csv`) sets the
+#'   format, without an ending the table is stored as `.tex`. Use `/` to create
+#'   a subfolder within `results/tables/`, e.g. `"chapter1/table1"`.
+#' @param digits Number of decimal places, or `NULL` for no rounding. Columns
+#'   with whole numbers are always shown without decimal places.
+#' @param leading_zero If `FALSE`, the zero in front of the decimal point is
+#'   removed (`.357` instead of `0.357`).
+#' @param escape If `TRUE`, special characters such as `%` and `&` are shown
+#'   correctly in LaTeX and HTML. Use `FALSE` if the table contains LaTeX code,
+#'   e.g. formulas.
+#' @param export If `TRUE`, the file is written. If `FALSE`, the table is only
+#'   shown. The default is set in [paperready_setup()].
+#' @param overwrite If `TRUE`, an existing file is overwritten. If `FALSE`, a
+#'   new version is stored (see below). The default is set in
+#'   [paperready_setup()].
+#' @param rm_spaces If `TRUE`, spaces in `name` are replaced with `_`.
+#'
+#' @return No return value, called to store or show the table.
+#'
+#' @seealso [store_plot()], [paperready_setup()]
+#'
+#' @examples
+#' \dontrun{
+#' # data frame, stored as .tex by default
+#' store_table(mtcars, "cars")
+#'
+#' # other formats
+#' store_table(mtcars, "cars.html")
+#' store_table(mtcars, "cars.csv")
+#'
+#' # one decimal place, no leading zero
+#' store_table(mtcars, "cars", digits = 1, leading_zero = FALSE)
+#'
+#' # in a subfolder
+#' store_table(mtcars, "chapter1/cars")
+#'
+#' # only show a preview
+#' store_table(mtcars, "cars", export = FALSE)
+#'
+#' # kable table
+#' my_table = knitr::kable(mtcars, format = "latex", booktabs = TRUE)
+#' store_table(my_table, "cars_kable")
+#'
+#' # regression tables
+#' my_model = lm(mpg ~ hp, data = mtcars)
+#'
+#' # with modelsummary
+#' library(modelsummary)
+#' my_table = modelsummary(my_model)
+#' store_table(my_table, "regression_modelsummary")
+#'
+#' # with stargazer
+#' library(stargazer)
+#' my_table = stargazer(my_model)
+#' store_table(my_table, "regression_stargazer")
+#' }
+#'
+#' @export
 store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TRUE, export = get_setting("export"), overwrite = get_setting("overwrite"), rm_spaces = TRUE){
 
   # check if export is TRUE or FALSE
@@ -128,6 +234,7 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
         hint_latex_packages(type)
         # remove the empty line that kable adds at the top
         table = sub("^\n+", "", paste(table, collapse = "\n"))
+        if (!is_finished){table = add_latex_commands(table)}
       } else {
         table = html_page(table, add_lines = !is_finished)
       }

@@ -1,3 +1,56 @@
+#' Set the options for the whole session
+#'
+#' Sets the global options that [store_plot()] and [store_table()] use for the
+#' rest of the R session. Calling the function is optional: without it, the
+#' defaults below are used. The best place is the top of your (main) script.
+#'
+#' @details
+#' Every call sets all options. Arguments that are not specified are reset to
+#' their default, so the last call always describes the current settings.
+#'
+#' `export` and `overwrite` can also be specified in a single call of
+#' [store_plot()] or [store_table()]. The argument there takes precedence over
+#' the setup.
+#'
+#' @section Folders:
+#' Files are stored in the current working directory (see [getwd()]):
+#'
+#' * plots in `<dir>/plots/`
+#' * tables in `<dir>/tables/`
+#'
+#' Missing folders are created automatically.
+#'
+#' @param export If `TRUE`, files are written. If `FALSE`, plots and tables are
+#'   only shown as a preview.
+#' @param dir Name of the folder for all results. It must be a single folder
+#'   name. Use `name` in [store_plot()] or [store_table()] to create subfolders.
+#' @param overwrite If `TRUE`, existing files are overwritten without a message.
+#'   If `FALSE`, the existing file is kept and the new version is stored with a
+#'   time stamp in a folder `versions` next to it, e.g. in
+#'   `results/plots/versions/` for a file in `results/plots/`.
+#' @param hints If `TRUE`, helpful information is shown in the console. Errors
+#'   and automatic changes, e.g. replaced spaces in a file name, are always
+#'   shown.
+#'
+#' @return No return value, called to set the options.
+#'
+#' @seealso [store_plot()], [store_table()]
+#'
+#' @examples
+#' # use the default settings
+#' # (export = TRUE, dir = "results", overwrite = TRUE, hints = TRUE)
+#' paperready_setup()
+#'
+#' # only show previews while working on the analysis
+#' paperready_setup(export = FALSE)
+#'
+#' # keep existing files and use another folder
+#' paperready_setup(dir = "output", overwrite = FALSE)
+#'
+#' # back to the default settings
+#' paperready_setup()
+#'
+#' @export
 paperready_setup = function(export = TRUE, dir = "results", overwrite = TRUE, hints = TRUE){
   
   # check if export is TRUE or FALSE
@@ -80,4 +133,6 @@ paperready_setup = function(export = TRUE, dir = "results", overwrite = TRUE, hi
         "i" = export_info))
     }
   }
+
+  invisible(NULL)
 }
