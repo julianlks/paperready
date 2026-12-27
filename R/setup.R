@@ -1,6 +1,6 @@
 #' Set the options for the whole session
 #'
-#' Sets the options that [store_plot()] and [store_table()] use for the rest of
+#' Sets the global options that [store_plot()] and [store_table()] use for the rest of
 #' the R session. Calling the function is optional: without it, the defaults
 #' below are used. The best place is the top of your (main) script.
 #'
@@ -28,14 +28,14 @@
 #'   If `FALSE`, the existing file is kept and the new version is stored with a
 #'   time stamp in the subfolder `versions`.
 #' @param hints If `TRUE`, helpful information is shown in the console. Errors
-#'   and changes of your input are always shown.
+#'   and changes are always shown.
 #'
 #' @return `NULL`, invisibly. The function is called to set the options.
 #'
 #' @seealso [store_plot()], [store_table()]
 #'
 #' @examples
-#' # use the default settings
+#' # use the default settings(export = TRUE, dir = "results", overwrite = TRUE, hints = TRUE)
 #' paperready_setup()
 #'
 #' # only show previews while working on the analysis
