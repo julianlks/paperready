@@ -4,7 +4,7 @@
 
 - **Define once:** one setup for all plots and tables of your project.
 - **Keep every version:** a built-in version system stores new results next to the old ones, with a time stamp.
-- **Stay flexible:** every setting can be changed for a single plot or table.
+- **Stay flexible:** adjust format, size, digits, subfolder or versions for every single plot or table.
 
 ## Installation
 
@@ -77,7 +77,7 @@ store_table(my_table, "table1.tex")
 |:---:|:---:|
 | <img src="man/figures/README-plot.png" alt="Scatter plot of horsepower and miles per gallon" width="400"> | <img src="man/figures/README-table.png" alt="Table with the number of cars and the average MPG by cylinders" width="350"> |
 
-**Flexible:** change anything for a single plot or table.
+**Flexible:** adjust every single plot or table.
 
 ```r
 # subfolders
