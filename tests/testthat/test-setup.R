@@ -51,10 +51,3 @@ test_that("no file is written before a folder was chosen", {
   expect_error(store_table(example_data, "a", export = TRUE), "folder must be chosen")
   expect_length(list.files(recursive = TRUE), 0)
 })
-
-test_that("the full path of the folder is shown", {
-  local_project()
-  expect_equal(basename(dirname(full_path("out"))), basename(getwd()))
-  withr::local_dir(path.expand("~"))
-  expect_equal(full_path("out"), "~/out")
-})

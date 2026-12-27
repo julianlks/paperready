@@ -22,17 +22,6 @@ not_logical = function(variable, name, call = parent.frame()){
   }
 }  
 
-# full path of the results folder for messages, the home folder is shortened to ~
-full_path = function(dir){
-
-  path = file.path(getwd(), dir)
-  home = gsub("\\", "/", path.expand("~"), fixed = TRUE)
-
-  if (startsWith(path, paste0(home, "/"))){path = paste0("~", substring(path, nchar(home) + 1))}
-
-  path
-}
-
 # check if a folder was chosen in the setup, files must not be written without it
 check_dir = function(call = parent.frame()){
 
