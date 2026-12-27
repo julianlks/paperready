@@ -6,7 +6,7 @@
 \alias{paperready-package}
 \title{paperready: Export Plots and Tables for Research Papers}
 \description{
-Saves plots and tables with one simple command each, using consistent folders, file names and formats. Existing files can be kept as time-stamped versions. Supports 'ggplot2' and base R plots as well as data frames and finished tables created with 'knitr', 'modelsummary' or 'stargazer'. Results can be directly included in a paper.
+Saves plots and tables with one simple command each, using consistent folders, file names and formats. Existing files can be kept as time-stamped versions. Supports 'ggplot2' and base R plots as well as data frames and finished tables created with 'knitr', 'modelsummary' or 'stargazer'.
 }
 \author{
 \strong{Maintainer}: Julian Bach \email{julianbach1@gmx.net}
