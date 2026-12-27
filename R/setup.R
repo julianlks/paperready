@@ -1,4 +1,4 @@
-paperready_setup = function(export = TRUE, dir = "results", style = "aea", overwrite = TRUE, hints = TRUE){
+paperready_setup = function(export = TRUE, dir = "results", overwrite = TRUE, hints = TRUE){
   
   # check if export is TRUE or FALSE
   not_logical(variable = export, name = "export") 
@@ -26,13 +26,6 @@ paperready_setup = function(export = TRUE, dir = "results", style = "aea", overw
     "i" = "To use subfolders, add them to {.arg name} in {.fun store_plot} or {.fun store_table}."))
   }
 
-  # check if style is aea
-  if (!identical(style, "aea")){
-    cli::cli_abort(c(
-    "{.arg style} currently only supports {.val aea}, the guidelines of the American Economic Association.",
-    "x" = "You supplied {.val {style}}."))
-  }
-
   # check if overwrite is TRUE or FALSE
   not_logical(variable = overwrite, name = "overwrite")
 
@@ -42,7 +35,6 @@ paperready_setup = function(export = TRUE, dir = "results", style = "aea", overw
   options(
     paperready.export = export,
     paperready.dir = dir,
-    paperready.style = style,
     paperready.overwrite = overwrite,
     paperready.hints = hints,
     
@@ -53,7 +45,7 @@ paperready_setup = function(export = TRUE, dir = "results", style = "aea", overw
   if (identical(hints, TRUE)){
 
     # current settings 
-    settings = list(export = export, dir = dir, style = style,
+    settings = list(export = export, dir = dir,
                     overwrite = overwrite, hints = hints)
 
     # collect all settings that differ from the default
