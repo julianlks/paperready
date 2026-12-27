@@ -5,8 +5,8 @@
 #' @details
 #' Only data frames and tibbles are formatted, using `digits`, `leading_zero`
 #' and `escape`. All other tables are already finished and exported unchanged.
-#' Only `escape` also works for tables from `modelsummary()`, where formulas such
-#' as `$x_1$` are kept.
+#' Only `escape` also works for `.tex` files of tables from `modelsummary()`,
+#' where formulas such as `$x_1$` are kept.
 #'
 #' Possible formats:
 #'
@@ -157,9 +157,10 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
     needed_format = c(tex = "latex", html = "html", csv = "csv")[[ext]]
 
     if (ext == "csv"){
+      endings = c(latex = ".tex", html = ".html")[formats_table]
       cli::cli_abort(c(
         "A finished table cannot be exported as {.val .csv}.",
-        "i" = "Pass a data frame instead."))
+        "i" = "Use {.or {.val {endings}}} instead or pass a data frame."))
     } else if (!needed_format %in% formats_table){
       argument = if (type == "kable") "format" else "type"
       cli::cli_abort(c(
@@ -192,8 +193,8 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
 
   if (is_finished){
 
-    # hint if arguments were specified that have no effect on a finished table
-    ignored = c("digits", "leading_zero", "escape")[c(!missing(digits), !missing(leading_zero), !missing(escape) && type != "tinytable")]
+    # hint if arguments were specified that have no effect on a finished table (escape works for tinytable in LaTeX)
+    ignored = c("digits", "leading_zero", "escape")[c(!missing(digits), !missing(leading_zero), !missing(escape) && !(type == "tinytable" && ext == "tex"))]
 
     if (length(ignored) > 0 && identical(get_setting("hints"), TRUE)){
       cli::cli_inform(c(

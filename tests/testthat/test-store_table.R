@@ -194,3 +194,21 @@ test_that("a clear error is shown if the file cannot be written", {
   dir.create(file.path("results", "tables", "a.tex"), recursive = TRUE)
   expect_error(store_table(data.frame(a = 1), "a"), "could not be stored")
 })
+
+test_that("escape only has an effect on tinytable tables in LaTeX", {
+  skip_if_not_installed("tinytable")
+  local_project()
+  withr::local_options(paperready.hints = TRUE)
+  tab = tinytable::tt(data.frame(a = "x_1"))
+  suppressMessages(store_table(tab, "a"))
+  expect_no_message(store_table(tab, "a", escape = FALSE))
+  expect_message(store_table(tab, "a.html", escape = FALSE), "escape.*has no effect")
+})
+
+test_that("the error for .csv names the formats that fit to the table", {
+  local_project()
+  expect_error(store_table(knitr::kable(example_data, "latex"), "a.csv"), "Use \".tex\" instead", fixed = TRUE)
+  expect_error(store_table(knitr::kable(example_data, "html"), "a.csv"), "Use \".html\" instead", fixed = TRUE)
+  skip_if_not_installed("tinytable")
+  expect_error(store_table(tinytable::tt(example_data), "a.csv"), "Use \".tex\" or \".html\" instead", fixed = TRUE)
+})
