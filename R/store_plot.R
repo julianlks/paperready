@@ -9,18 +9,26 @@
 #' **Base R plots:** draw the plot first, save it with
 #' [grDevices::recordPlot()] and pass the result (see the examples). Recorded
 #' plots only work in the R session in which they were created.
+#' Scripts that are run with `Rscript` do not record plots by default. Add
+#' `pdf(NULL); dev.control("enable")` before drawing the plot.
 #'
 #' The file format follows from the ending of `name`: `.pdf` (default) or
 #' `.png`. PDF files are vector graphics and can be scaled without loss of
-#' quality. PNG files are stored with 300 dpi.
+#' quality.
 #'
 #' The default width of 7 inches and the golden ratio for the height are
 #' conventions of this package and can be changed in every call.
 #'
 #' @section Versions:
 #' If `overwrite = FALSE` and the file already exists, the existing file is not
-#' changed. The new version is stored in the subfolder `versions` with a time
-#' stamp, e.g. `versions/figure1_2026-12-27_104500.pdf`.
+#' changed. The new version gets a time stamp and is stored in a folder
+#' `versions`, which is created next to the existing file:
+#'
+#' * existing file: `results/plots/figure1.pdf`
+#' * new version: `results/plots/versions/figure1_2026-12-27_104500.pdf`
+#'
+#' The same applies to subfolders, e.g.
+#' `results/plots/chapter1/versions/`.
 #'
 #' @param plot A ggplot or a base R plot recorded with
 #'   [grDevices::recordPlot()].
@@ -42,27 +50,26 @@
 #' @seealso [store_table()], [paperready_setup()]
 #'
 #' @examples
-#' # files are stored in the working directory, here in a temporary folder
-#' old = setwd(tempdir())
+#' \dontrun{
+#' # ggplot
+#' library(ggplot2)
+#' my_plot = ggplot(mtcars, aes(hp, mpg)) + geom_point()
+#' store_plot(my_plot, "figure1")
 #'
 #' # base R plot: draw it, record it, store it
 #' plot(mtcars$hp, mtcars$mpg)
 #' my_plot = recordPlot()
-#' store_plot(my_plot, "figure1", export = FALSE)
+#' store_plot(my_plot, "figure2")
 #'
-#' # ggplot
-#' if (requireNamespace("ggplot2", quietly = TRUE)) {
-#'   my_plot = ggplot2::ggplot(mtcars, ggplot2::aes(hp, mpg)) +
-#'     ggplot2::geom_point()
+#' # PNG in a subfolder
+#' store_plot(my_plot, "chapter1/figure2.png")
 #'
-#'   # stored in results/plots/figure2.pdf
-#'   store_plot(my_plot, "figure2")
+#' # other size
+#' store_plot(my_plot, "figure2", width = 5, height = 5)
 #'
-#'   # PNG in a subfolder with another size
-#'   store_plot(my_plot, "chapter1/figure2.png", width = 5, height = 5)
+#' # only show the plot
+#' store_plot(my_plot, "figure2", export = FALSE)
 #' }
-#'
-#' setwd(old)
 #'
 #' @export
 store_plot = function(plot, name, width = 7, height = width / 1.618, export = get_setting("export"), overwrite = get_setting("overwrite"), rm_spaces = TRUE){
@@ -88,6 +95,14 @@ store_plot = function(plot, name, width = 7, height = width / 1.618, export = ge
       "i" = "For a ggplot, save it first: {.code my_plot = ggplot(...)}.",
       "i" = "For a base R plot, draw it first, then save it: {.code my_plot = recordPlot()}.",
       "i" = "Then pass it: {.code store_plot(my_plot, ...)}."))
+  }
+
+  # check if the recorded plot is empty (happens if R does not record plots, e.g. in scripts run with Rscript)
+  if (inherits(plot, "recordedplot") && length(plot[[1]]) == 0){
+    cli::cli_abort(c(
+      "{.arg plot} must not be an empty plot.",
+      "i" = "Draw the plot first, then call {.code my_plot = recordPlot()}.",
+      "i" = "If the script is run with {.code Rscript}, add {.code pdf(NULL); dev.control(\"enable\")} before drawing the plot."))
   }
 
   # check if width is numeric and acceptable

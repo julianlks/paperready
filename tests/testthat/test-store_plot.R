@@ -41,3 +41,12 @@ test_that("wrong inputs give an error", {
   expect_error(store_plot(p, "a", height = NA), "height")
   expect_error(store_plot(p, "a", export = 1), "export")
 })
+
+test_that("empty recorded plots give an error", {
+  local_project()
+  withr::local_pdf(NULL)
+  grDevices::dev.control("inhibit")
+  plot(1:3)
+  expect_error(store_plot(grDevices::recordPlot(), "a"), "empty plot")
+  expect_length(list.files(recursive = TRUE), 0)
+})

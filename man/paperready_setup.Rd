@@ -20,7 +20,7 @@ name. Use \code{name} in \code{\link[=store_plot]{store_plot()}} or \code{\link[
 
 \item{overwrite}{If \code{TRUE}, existing files are overwritten without a message.
 If \code{FALSE}, the existing file is kept and the new version is stored with a
-time stamp in the subfolder \code{versions}.}
+time stamp in a folder \code{versions} next to the existing file.}
 
 \item{hints}{If \code{TRUE}, helpful information is shown in the console. Errors
 and changes of your input are always shown.}

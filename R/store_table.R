@@ -52,8 +52,14 @@
 #'
 #' @section Versions:
 #' If `overwrite = FALSE` and the file already exists, the existing file is not
-#' changed. The new version is stored in the subfolder `versions` with a time
-#' stamp, e.g. `versions/table1_2026-12-27_104500.tex`.
+#' changed. The new version gets a time stamp and is stored in a folder
+#' `versions`, which is created next to the existing file:
+#'
+#' * existing file: `results/tables/table1.tex`
+#' * new version: `results/tables/versions/table1_2026-12-27_104500.tex`
+#'
+#' The same applies to subfolders, e.g.
+#' `results/tables/chapter1/versions/`.
 #'
 #' @param table A data frame or a finished table (see Details).
 #' @param name Name of the file. The ending (`.tex`, `.html` or `.csv`) sets the
@@ -82,34 +88,29 @@
 #' @seealso [store_plot()], [paperready_setup()]
 #'
 #' @examples
-#' # files are stored in the working directory, here in a temporary folder
-#' old = setwd(tempdir())
-#'
-#' my_table = data.frame(
-#'   Variable = c("Miles per gallon", "Weight\n(1,000 lbs)"),
-#'   Mean = c(mean(mtcars$mpg), mean(mtcars$wt)),
-#'   N = c(32, 32)
-#' )
-#'
-#' # stored in results/tables/summary.tex
-#' store_table(my_table, "summary")
-#'
-#' # other formats and digits
-#' store_table(my_table, "summary.html")
-#' store_table(my_table, "summary.csv", digits = 1)
-#'
-#' # finished kable table
-#' my_kable = knitr::kable(my_table, format = "latex", booktabs = TRUE)
-#' store_table(my_kable, "chapter1/summary")
-#'
 #' \dontrun{
+#' # data frame
+#' store_table(mtcars, "cars")
+#'
+#' # other format and digits
+#' store_table(mtcars, "cars.csv", digits = 1)
+#'
+#' # in a subfolder
+#' store_table(mtcars, "chapter1/cars")
+#'
+#' # only show a preview
+#' store_table(mtcars, "cars", export = FALSE)
+#'
+#' # kable table
+#' my_table = knitr::kable(mtcars, format = "latex", booktabs = TRUE)
+#' store_table(my_table, "cars_kable")
+#'
 #' # regression table
+#' library(modelsummary)
 #' my_model = lm(mpg ~ hp, data = mtcars)
-#' my_table = modelsummary::modelsummary(my_model)
+#' my_table = modelsummary(my_model)
 #' store_table(my_table, "regression")
 #' }
-#'
-#' setwd(old)
 #'
 #' @export
 store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TRUE, export = get_setting("export"), overwrite = get_setting("overwrite"), rm_spaces = TRUE){
