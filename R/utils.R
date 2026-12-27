@@ -26,7 +26,7 @@ not_logical = function(variable, name, call = parent.frame()){
 full_path = function(dir){
 
   path = file.path(getwd(), dir)
-  home = path.expand("~")
+  home = gsub("\\", "/", path.expand("~"), fixed = TRUE)
 
   if (startsWith(path, paste0(home, "/"))){path = paste0("~", substring(path, nchar(home) + 1))}
 
