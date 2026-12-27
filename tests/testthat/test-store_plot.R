@@ -65,3 +65,21 @@ test_that("an error in the plot does not damage an existing file", {
   expect_false(dir.exists("results/plots/b"))
   expect_equal(grDevices::dev.list(), devices)
 })
+
+test_that("special characters are written to pdf files without a warning", {
+  skip_if_not_installed("ggplot2")
+  skip_if_not(capabilities("aqua") || capabilities("cairo"))
+  local_project()
+  p = ggplot2::ggplot(mtcars, ggplot2::aes(hp, mpg)) + ggplot2::geom_point() +
+    ggplot2::labs(x = "\u20ac \u2265 \u03b2")
+  expect_no_warning(store_plot(p, "a.pdf"))
+  expect_gt(file.size("results/plots/a.pdf"), 1000)
+})
+
+test_that("pdf() is used if no other device is available", {
+  local_project()
+  local_mocked_bindings(capabilities = function(...) FALSE, .package = "base")
+  p = base_plot()
+  store_plot(p, "a.pdf")
+  expect_gt(file.size("results/plots/a.pdf"), 1000)
+})

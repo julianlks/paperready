@@ -76,13 +76,33 @@ draw_plot = function(plot){
   }
 }
 
+# open a pdf file for a plot
+# pdf() cannot write characters such as the euro sign or Greek letters, quartz() (macOS) and cairo_pdf() can
+open_pdf = function(file, width, height){
+
+  devices = length(grDevices::dev.list())
+
+  # a warning or an error only means that the device is not available
+  if (isTRUE(capabilities("aqua"))){
+    quartz = getExportedValue("grDevices", "quartz")
+    suppressWarnings(try(quartz(file = file, type = "pdf", width = width, height = height), silent = TRUE))
+  } else if (isTRUE(capabilities("cairo"))){
+    suppressWarnings(try(grDevices::cairo_pdf(file, width = width, height = height), silent = TRUE))
+  }
+
+  # use pdf() if no device was opened
+  if (length(grDevices::dev.list()) == devices){
+    grDevices::pdf(file, width = width, height = height)
+  }
+}
+
 # draw the plot in a temporary pdf or png file and return its path
 draw_file = function(plot, width, height, ending){
 
   file = tempfile(fileext = ending)
 
   if (ending == ".pdf"){
-    grDevices::pdf(file, width = width, height = height)
+    open_pdf(file, width = width, height = height)
   } else {
     grDevices::png(file, width = width, height = height, res = 300, units = "in")
   }
