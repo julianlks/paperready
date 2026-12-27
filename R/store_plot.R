@@ -44,6 +44,9 @@
 #' if (dev.cur() == 1) dev.new()
 #' dev.control("enable")
 #' }
+#' # choose the folder once at the top of your script
+#' paperready_setup("results")
+#'
 #' # ggplot
 #' library(ggplot2)
 #' my_plot = ggplot(mtcars, aes(hp, mpg)) + geom_point()
@@ -69,6 +72,9 @@ store_plot = function(plot, name, width = 7, height = width / 1.618, export = ge
 
   # check if export is TRUE or FALSE
   not_logical(variable = export, "export")
+
+  # check if a folder was chosen
+  if (identical(export, TRUE)){check_dir()}
   
   # check if overwrite is TRUE or FALSE 
   not_logical(variable = overwrite, "overwrite")
@@ -103,9 +109,6 @@ store_plot = function(plot, name, width = 7, height = width / 1.618, export = ge
 
   #check if height is numeric and acceptable
   check_numeric(variable = height, name = "height")
-
-  # message user about settings 
-  hint_no_setup()
 
   if (identical(export, TRUE)){
 

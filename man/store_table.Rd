@@ -100,6 +100,9 @@ The same applies to subfolders, e.g.
 
 \examples{
 \dontshow{old = setwd(tempdir())}
+# choose the folder once at the top of your script
+paperready_setup("results")
+
 # data frame, stored as .tex by default
 store_table(mtcars, "cars")
 
