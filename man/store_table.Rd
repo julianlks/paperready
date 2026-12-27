@@ -22,20 +22,19 @@ store_table(
 format, without an ending the table is stored as \code{.tex}. Use \code{/} to create
 a subfolder within \verb{results/tables/}, e.g. \code{"chapter1/table1"}.}
 
-\item{digits}{Number of decimal places for data frames, also in CSV files.
-Use \code{NULL} to export the numbers without rounding.}
+\item{digits}{Number of decimal places. Columns with only whole numbers are
+shown without decimal places. Use \code{NULL} to export the numbers without
+rounding. Only for data frames.}
 
 \item{leading_zero}{If \code{FALSE}, the zero in front of the decimal point is
-removed (\code{.357} instead of \code{0.357}).}
+removed (\code{.357} instead of \code{0.357}). Only for data frames.}
 
-\item{escape}{If \code{TRUE}, special characters such as \verb{\%}, \verb{_} and \code{&} are
-escaped, so that they are shown correctly in LaTeX and HTML. Use \code{FALSE} if
-the table contains LaTeX code, e.g. formulas.}
+\item{escape}{If \code{TRUE}, special characters such as \verb{\%} and \code{&} are shown
+correctly in LaTeX and HTML. Use \code{FALSE} if the table contains LaTeX code,
+e.g. formulas. Only for data frames.}
 
 \item{export}{If \code{TRUE}, the file is written. If \code{FALSE}, the table is only
-shown as a preview in the viewer. The LaTeX code of kable and \code{stargazer}
-tables is shown in the console. The default is set in
-\code{\link[=paperready_setup]{paperready_setup()}}.}
+shown. The default is set in \code{\link[=paperready_setup]{paperready_setup()}}.}
 
 \item{overwrite}{If \code{TRUE}, an existing file is overwritten. If \code{FALSE}, a
 new version is stored (see below). The default is set in
@@ -51,50 +50,39 @@ Saves a data frame or a finished table as LaTeX, HTML or CSV file.
 }
 \details{
 The type of the table is detected automatically:\tabular{lll}{
-   Input \tab Treatment \tab Endings \cr
-   data frame or tibble \tab formatted with horizontal lines \tab \code{.tex}, \code{.html}, \code{.csv} \cr
-   \code{\link[knitr:kable]{knitr::kable()}}, also with \code{kableExtra} \tab exported as it is \tab format of the kable \cr
-   \code{modelsummary::modelsummary()} or \code{tinytable::tt()} \tab exported as it is \tab \code{.tex}, \code{.html} \cr
-   \code{stargazer::stargazer()} or other LaTeX or HTML code \tab exported as it is \tab format of the code \cr
+   Input \tab Exported as \tab Endings \cr
+   data frame or tibble \tab simple table with horizontal lines \tab \code{.tex}, \code{.html}, \code{.csv} \cr
+   \code{kable()} or \code{kableExtra} \tab unchanged \tab format of the kable \cr
+   \code{modelsummary()} or \code{tinytable::tt()} \tab unchanged \tab \code{.tex}, \code{.html} \cr
+   \code{stargazer()} or other LaTeX or HTML code \tab unchanged \tab format of the code \cr
 }
 
 
-Regression models cannot be passed directly. Create the table first, e.g.
-with \code{modelsummary()}, and choose standard errors, stars and labels there.
+\strong{Data frames:} row names are used as first column, automatic row numbers
+are dropped. Use \verb{\\n} for a line break inside a cell or a column name.
 
-\strong{Data frames:} numbers are rounded to \code{digits} decimal places, columns that
-only contain whole numbers are shown without decimal places. Row names are
-used as first column, automatic row numbers are dropped. Use \verb{\\n} for a line
-break inside a cell or a column name.
-
-\strong{Finished tables:} \code{digits}, \code{leading_zero} and \code{escape} have no effect.
-
-The defaults (three digits, horizontal lines only, leading zero) are
-conventions of this package. They are inspired by the style guide of the
-American Economic Review, but do not guarantee that a table complies with it.
+\strong{Regressions:} create the table first, e.g. with \code{modelsummary()}, and pass
+the result (see the examples).
 }
 \section{Use in LaTeX}{
 
-The files contain only the table itself, so title and label are added in the
-LaTeX document:
+The file contains only the table. Add title and label in your document:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{\\begin\{table\}
   \\centering
   \\caption\{My title\}
-  \\label\{tab:my_table\}
-  \\input\{results/tables/my_table.tex\}
+  \\label\{tab:table1\}
+  \\input\{results/tables/table1.tex\}
 \\end\{table\}
 }\if{html}{\out{</div>}}
 
-If a finished table already has a title or a label, its \code{table} environment
-is kept. Include it with \verb{\\input\{\}} only.
+If a finished table already has a title or label, use only \verb{\\input\{\}}.
 
 Required LaTeX packages:
 \itemize{
-\item data frames: \code{booktabs}, and \code{makecell} for line breaks in cells
-\item \code{modelsummary} tables: \code{tabularray} and \code{xcolor}. If the table has a note
-about significance stars, also use \verb{\\usepackage[T1]\{fontenc\}}.
-\item kable tables: depends on the options, e.g. \code{booktabs}
+\item data frames: \code{booktabs}, for line breaks also \code{makecell}
+\item \code{modelsummary()}: \code{tabularray} and \code{xcolor}, for notes about significance
+stars also \verb{\\usepackage[T1]\{fontenc\}}
 }
 }
 

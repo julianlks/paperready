@@ -5,49 +5,38 @@
 #' @details
 #' The type of the table is detected automatically:
 #'
-#' | Input | Treatment | Endings |
+#' | Input | Exported as | Endings |
 #' |---|---|---|
-#' | data frame or tibble | formatted with horizontal lines | `.tex`, `.html`, `.csv` |
-#' | [knitr::kable()], also with `kableExtra` | exported as it is | format of the kable |
-#' | `modelsummary::modelsummary()` or `tinytable::tt()` | exported as it is | `.tex`, `.html` |
-#' | `stargazer::stargazer()` or other LaTeX or HTML code | exported as it is | format of the code |
+#' | data frame or tibble | simple table with horizontal lines | `.tex`, `.html`, `.csv` |
+#' | `kable()` or `kableExtra` | unchanged | format of the kable |
+#' | `modelsummary()` or `tinytable::tt()` | unchanged | `.tex`, `.html` |
+#' | `stargazer()` or other LaTeX or HTML code | unchanged | format of the code |
 #'
-#' Regression models cannot be passed directly. Create the table first, e.g.
-#' with `modelsummary()`, and choose standard errors, stars and labels there.
+#' **Data frames:** row names are used as first column, automatic row numbers
+#' are dropped. Use `\n` for a line break inside a cell or a column name.
 #'
-#' **Data frames:** numbers are rounded to `digits` decimal places, columns that
-#' only contain whole numbers are shown without decimal places. Row names are
-#' used as first column, automatic row numbers are dropped. Use `\n` for a line
-#' break inside a cell or a column name.
-#'
-#' **Finished tables:** `digits`, `leading_zero` and `escape` have no effect.
-#'
-#' The defaults (three digits, horizontal lines only, leading zero) are
-#' conventions of this package. They are inspired by the style guide of the
-#' American Economic Review, but do not guarantee that a table complies with it.
+#' **Regressions:** create the table first, e.g. with `modelsummary()`, and pass
+#' the result (see the examples).
 #'
 #' @section Use in LaTeX:
-#' The files contain only the table itself, so title and label are added in the
-#' LaTeX document:
+#' The file contains only the table. Add title and label in your document:
 #'
 #' ```
 #' \begin{table}
 #'   \centering
 #'   \caption{My title}
-#'   \label{tab:my_table}
-#'   \input{results/tables/my_table.tex}
+#'   \label{tab:table1}
+#'   \input{results/tables/table1.tex}
 #' \end{table}
 #' ```
 #'
-#' If a finished table already has a title or a label, its `table` environment
-#' is kept. Include it with `\input{}` only.
+#' If a finished table already has a title or label, use only `\input{}`.
 #'
 #' Required LaTeX packages:
 #'
-#' * data frames: `booktabs`, and `makecell` for line breaks in cells
-#' * `modelsummary` tables: `tabularray` and `xcolor`. If the table has a note
-#'   about significance stars, also use `\usepackage[T1]{fontenc}`.
-#' * kable tables: depends on the options, e.g. `booktabs`
+#' * data frames: `booktabs`, for line breaks also `makecell`
+#' * `modelsummary()`: `tabularray` and `xcolor`, for notes about significance
+#'   stars also `\usepackage[T1]{fontenc}`
 #'
 #' @section Versions:
 #' If `overwrite = FALSE` and the file already exists, the existing file is not
@@ -64,17 +53,16 @@
 #' @param name Name of the file. The ending (`.tex`, `.html` or `.csv`) sets the
 #'   format, without an ending the table is stored as `.tex`. Use `/` to create
 #'   a subfolder within `results/tables/`, e.g. `"chapter1/table1"`.
-#' @param digits Number of decimal places for data frames, also in CSV files.
-#'   Use `NULL` to export the numbers without rounding.
+#' @param digits Number of decimal places. Columns with only whole numbers are
+#'   shown without decimal places. Use `NULL` to export the numbers without
+#'   rounding. Only for data frames.
 #' @param leading_zero If `FALSE`, the zero in front of the decimal point is
-#'   removed (`.357` instead of `0.357`).
-#' @param escape If `TRUE`, special characters such as `%`, `_` and `&` are
-#'   escaped, so that they are shown correctly in LaTeX and HTML. Use `FALSE` if
-#'   the table contains LaTeX code, e.g. formulas.
+#'   removed (`.357` instead of `0.357`). Only for data frames.
+#' @param escape If `TRUE`, special characters such as `%` and `&` are shown
+#'   correctly in LaTeX and HTML. Use `FALSE` if the table contains LaTeX code,
+#'   e.g. formulas. Only for data frames.
 #' @param export If `TRUE`, the file is written. If `FALSE`, the table is only
-#'   shown as a preview in the viewer. The LaTeX code of kable and `stargazer`
-#'   tables is shown in the console. The default is set in
-#'   [paperready_setup()].
+#'   shown. The default is set in [paperready_setup()].
 #' @param overwrite If `TRUE`, an existing file is overwritten. If `FALSE`, a
 #'   new version is stored (see below). The default is set in
 #'   [paperready_setup()].
