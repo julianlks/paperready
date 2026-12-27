@@ -41,14 +41,20 @@ hint_no_setup = function(){
   }
 }
 
-# inform user once which LaTeX packages the exported tables need
-hint_latex_packages = function(){
+# inform user once which LaTeX packages the exported tables need (depends on the type of the table)
+hint_latex_packages = function(type){
 
   if (identical(get_setting("hints"), TRUE)){
-    cli::cli_inform(c(
-      "i" = "To use the tables in LaTeX, add {.code \\usepackage{{booktabs}}} to your document.",
-      "i" = "If cells contain line breaks, also add {.code \\usepackage{{makecell}}}."),
-      .frequency = "once", .frequency_id = "paperready_latex_packages")
+    if (type == "data frame"){
+      cli::cli_inform(c(
+        "i" = "To use the tables in LaTeX, add {.code \\usepackage{{booktabs}}} to your document.",
+        "i" = "If cells contain line breaks, also add {.code \\usepackage{{makecell}}}."),
+        .frequency = "once", .frequency_id = "paperready_latex_packages")
+    } else if (type == "tinytable"){
+      cli::cli_inform(c(
+        "i" = "To use tables from {.fun modelsummary} in LaTeX, add {.code \\usepackage{{tabularray}}} and {.code \\usepackage{{xcolor}}} to your document."),
+        .frequency = "once", .frequency_id = "paperready_latex_tabularray")
+    }
   }
 }
 
@@ -273,13 +279,90 @@ build_table = function(table, is_number, format, escape){
                col.names = header, align = align, linesep = "")
 }
 
-# number of columns of a finished kable table, NA if it cannot be read (the export must not fail because of this)
-count_columns = function(table){
-  tryCatch(as.numeric(kableExtra::magic_mirror(table)$ncol)[1], error = function(e) NA)
+# type of the table: "data frame", "kable", "tinytable" (modelsummary), "code" (LaTeX or HTML code, e.g. stargazer) or "unknown"
+table_type = function(table){
+  if (is.data.frame(table)){
+    "data frame"
+  } else if (inherits(table, "knitr_kable")){
+    "kable"
+  } else if (inherits(table, "tinytable")){
+    "tinytable"
+  } else if (is.character(table) && any(grepl("\\\\begin\\{(tabular|longtable|tblr|talltblr)|<table", table))){
+    "code"
+  } else {
+    "unknown"
+  }
+}
+
+# format of a finished table: "latex" or "html" (a tinytable can be exported as both)
+table_format = function(table, type){
+  if (type == "kable"){
+    attr(table, "format")
+  } else if (type == "tinytable"){
+    c("latex", "html")
+  } else if (any(grepl("<table", table, fixed = TRUE))){
+    "html"
+  } else {
+    "latex"
+  }
+}
+
+# LaTeX or HTML code of a finished table
+finished_table = function(table, type, format){
+
+  if (type == "tinytable"){
+    table = tinytable::save_tt(table, output = format)
+  }
+
+  code = unlist(strsplit(as.character(table), "\n", fixed = TRUE))
+
+  if (format == "latex"){code = remove_table_environment(code)}
+
+  code
+}
+
+# remove \begin{table} and \end{table}, so that title and label can be added in the LaTeX document
+# if the table already has a title or label, nothing is changed
+remove_table_environment = function(code){
+
+  has_title = any(grepl("\\\\(caption|label)\\{[^}]|caption=\\{", code))
+  n_tables = sum(grepl("\\begin{table}", code, fixed = TRUE))
+
+  if (!has_title && n_tables == 1){
+    environment = grepl("^\\s*\\\\(begin|end)\\{table\\}", code)
+    centering = grepl("^\\s*\\\\centering\\s*$", code)
+    empty_title = grepl("^\\s*\\\\(caption|label)\\{\\}\\s*$", code)
+    code = code[!environment & !centering & !empty_title]
+  }
+
+  code
+}
+
+# number of columns of a finished table, NA if it cannot be read (the export must not fail because of this)
+count_columns = function(table, type){
+  tryCatch({
+    if (type == "kable"){
+      as.numeric(kableExtra::magic_mirror(table)$ncol)[1]
+    } else if (type == "tinytable"){
+      ncol(table)
+    } else {
+      # most cells in one row, separated by & (but not \\&) in LaTeX and starting with <td in HTML
+      if (table_format(table, type) == "latex"){
+        rows = unlist(strsplit(table, "\n", fixed = TRUE))
+        max(lengths(regmatches(rows, gregexpr("(?<!\\\\)&", rows, perl = TRUE)))) + 1
+      } else {
+        rows = unlist(strsplit(paste(table, collapse = ""), "<tr", fixed = TRUE))
+        max(lengths(regmatches(rows, gregexpr("<td", rows, fixed = TRUE))))
+      }
+    }
+  }, error = function(e) NA)
 }
 
 # complete HTML page around the table, needed for umlauts (and for the horizontal lines if add_lines = TRUE)
 html_page = function(table, add_lines){
+
+  # some finished tables are already a complete page
+  if (any(grepl("<html", table, fixed = TRUE))){return(as.character(table))}
 
   style = c()
   if (identical(add_lines, TRUE)){

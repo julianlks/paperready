@@ -22,32 +22,36 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
   name = check_name(name, type = "table", rm_spaces = rm_spaces)
   ext = tools::file_ext(name)
 
-  # check if table is either a data frame or a kable
-  is_kable = inherits(table, "knitr_kable")
+  # check if table is a data frame or a finished table (kable, tinytable from modelsummary, code from stargazer)
+  type = table_type(table)
+  is_finished = type != "data frame"
 
-  if (!is.data.frame(table) && !is_kable){
+  if (type == "unknown"){
     table_input = deparse1(substitute(table))
     cli::cli_abort(c(
-      "{.arg table} must be a data frame or a kable table.",
+      "{.arg table} must be a data frame or a finished table.",
       "x" = "{.code {table_input}} is of class {.val {class(table)}}.",
+      "i" = "Finished tables can be created with {.fun kable}, {.fun modelsummary} or {.fun stargazer}.",
+      "i" = "For a regression, create the table first: {.code my_table = modelsummary(my_model)}.",
       "i" = "A matrix can be converted with {.code as.data.frame()}."))
   }
 
-  if (is_kable){
+  if (is_finished){
 
-    # check if the format of the kable fits to the ending, a kable cannot be converted
-    kable_format = attr(table, "format")
+    # check if the format of the table fits to the ending, a finished table cannot be converted
+    formats_table = table_format(table, type)
     needed_format = c(tex = "latex", html = "html", csv = "csv")[[ext]]
 
     if (ext == "csv"){
       cli::cli_abort(c(
-        "A kable table cannot be exported as {.val .csv}.",
-        "i" = "Pass the data frame instead of the kable table."))
-    } else if (!identical(kable_format, needed_format)){
+        "A finished table cannot be exported as {.val .csv}.",
+        "i" = "Pass a data frame instead."))
+    } else if (!needed_format %in% formats_table){
+      argument = if (type == "kable") "format" else "type"
       cli::cli_abort(c(
-        "The format of the kable table must match the ending of {.arg name}.",
-        "x" = "The table has the format {.val {kable_format}}, but {.arg name} ends with {.val .{ext}}.",
-        "i" = "Create the table with {.code kable(..., format = \"{needed_format}\")} or change the ending."))
+        "The format of the finished table must match the ending of {.arg name}.",
+        "x" = "The table has the format {.val {formats_table}}, but {.arg name} ends with {.val .{ext}}.",
+        "i" = "Create the table with {.code {argument} = \"{needed_format}\"} or change the ending."))
     }
 
   } else {
@@ -75,18 +79,18 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
   # message user about settings
   hint_no_setup()
 
-  if (is_kable){
+  if (is_finished){
 
-    # hint if arguments were specified that have no effect on a kable
+    # hint if arguments were specified that have no effect on a finished table
     ignored = c("digits", "leading_zero", "escape")[c(!missing(digits), !missing(leading_zero), !missing(escape))]
 
     if (length(ignored) > 0 && identical(get_setting("hints"), TRUE)){
       cli::cli_inform(c(
-        "i" = "{.arg {ignored}} {?has/have} no effect, because {.arg table} is already a kable table."))
+        "i" = "{.arg {ignored}} {?has/have} no effect, because {.arg table} is already a {if (type == 'kable') 'kable' else 'finished'} table."))
     }
 
     # read the number of columns from the finished table
-    n_columns = count_columns(table)
+    n_columns = count_columns(table, type)
 
   } else {
 
@@ -127,26 +131,33 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
     if (ext == "csv"){
       utils::write.csv(table, path, row.names = FALSE, quote = which(!is_number), fileEncoding = "UTF-8")
     } else {
-      if (!is_kable){
+      if (is_finished){
+        table = finished_table(table, type = type, format = needed_format)
+      } else {
         table = build_table(table, is_number = is_number, format = c(tex = "latex", html = "html")[[ext]], escape = escape)
       }
-      if (ext == "tex" && !is_kable){hint_latex_packages()}
-      # remove the empty line that kable adds at the top
-      if (ext == "tex"){table = sub("^\n+", "", as.character(table))}
-      if (ext == "html"){table = html_page(table, add_lines = !is_kable)}
+      if (ext == "tex"){
+        hint_latex_packages(type)
+        # remove the empty line that kable adds at the top
+        table = sub("^\n+", "", paste(table, collapse = "\n"))
+      } else {
+        table = html_page(table, add_lines = !is_finished)
+      }
       writeLines(enc2utf8(as.character(table)), path, useBytes = TRUE)
     }
 
   } else {
 
-    # preview: LaTeX code of a kable in the console, everything else in the viewer
-    if (is_kable && ext == "tex"){
-      cat(table, sep = "\n")
+    # preview: finished LaTeX code in the console, everything else in the viewer
+    if (is_finished && ext == "tex" && type != "tinytable"){
+      cat(finished_table(table, type = type, format = "latex"), sep = "\n")
     } else {
-      if (!is_kable){
+      if (is_finished){
+        table = finished_table(table, type = type, format = "html")
+      } else {
         table = build_table(table, is_number = is_number, format = "html", escape = escape)
       }
-      show_table(table, add_lines = !is_kable)
+      show_table(table, add_lines = !is_finished)
     }
   }
 
