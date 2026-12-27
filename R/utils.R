@@ -1,7 +1,6 @@
-# default settings for the paperready setup
+# default settings for the paperready setup (dir has no default, the user has to choose the folder)
 defaults = list(
   export = TRUE, 
-  dir = "results", 
   overwrite = TRUE, 
   hints = TRUE)
 
@@ -23,21 +22,15 @@ not_logical = function(variable, name, call = parent.frame()){
   }
 }  
 
-# check if the setup chunk ran 
-setup_done = function(){
-  isTRUE(getOption("paperready.setup"))
-}
+# check if a folder was chosen in the setup, files must not be written without it
+check_dir = function(call = parent.frame()){
 
-# inform user whenever no setup chunk ran and hints are TRUE
-hint_no_setup = function(){
-  
-  if(identical(get_setting("hints"), TRUE) && identical(setup_done(), FALSE)){
-
-    cli::cli_inform(c(
-      "i" = "No setup chunk found.",
-      "i" = "Using default settings, unless otherwise stated in {.fun store_plot} or {.fun store_table}.",
-      "i" = "Unless {.code export = FALSE}, exported files are stored in {.path results} with subfolders for tables and plots."),
-      .frequency = "once", .frequency_id = "paperready_no_setup")
+  if (is.null(get_setting("dir"))){
+    cli::cli_abort(c(
+      "A folder must be chosen before files can be written.",
+      "i" = "Add {.code paperready_setup(\"results\")} at the top of your script. You can use any folder name.",
+      "i" = "Use {.code export = FALSE} for a preview without files."),
+      call = call)
   }
 }
 
@@ -163,11 +156,11 @@ check_name = function(name, type, rm_spaces, call = parent.frame()){
     "i" = "If no format is given, the {type} is exported as {.val {allowed[1]}}."),
     call = call)
   } else if (startsWith(name, "/") || grepl("..", name, fixed = TRUE) || grepl("\\", name, fixed = TRUE)){
-    show_dir = get_setting("dir")
+    folder = paste(c(get_setting("dir"), paste0(type, "s")), collapse = "/")
     cli::cli_abort(c(
     "{.arg name} must be a relative path inside the {type}s folder.",
     "x" = "You supplied {.val {name}}.",
-    "i" = "Use {.val /} to create subfolders within {.path {show_dir}/{type}s} i.e. {.val chapter1/{type}1}."),
+    "i" = "Use {.val /} to create subfolders within {.path {folder}} i.e. {.val chapter1/{type}1}."),
     call = call)
   }
 

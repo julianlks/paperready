@@ -2,21 +2,17 @@
 % Please edit documentation in R/setup.R
 \name{paperready_setup}
 \alias{paperready_setup}
-\title{Set the options for the whole session}
+\title{Set the folder and the options for the whole session}
 \usage{
-paperready_setup(
-  export = TRUE,
-  dir = "results",
-  overwrite = TRUE,
-  hints = TRUE
-)
+paperready_setup(dir, export = TRUE, overwrite = TRUE, hints = TRUE)
 }
 \arguments{
+\item{dir}{Name of the folder for all results. It must be a single folder
+name and is only optional if \code{export = FALSE}. Use \code{name} in
+\code{\link[=store_plot]{store_plot()}} or \code{\link[=store_table]{store_table()}} to create subfolders.}
+
 \item{export}{If \code{TRUE}, files are written. If \code{FALSE}, plots and tables are
 only shown as a preview.}
-
-\item{dir}{Name of the folder for all results. It must be a single folder
-name. Use \code{name} in \code{\link[=store_plot]{store_plot()}} or \code{\link[=store_table]{store_table()}} to create subfolders.}
 
 \item{overwrite}{If \code{TRUE}, existing files are overwritten without a message.
 If \code{FALSE}, the existing file is kept and the new version is stored with a
@@ -31,9 +27,9 @@ shown.}
 No return value, called to set the options.
 }
 \description{
-Sets the global options that \code{\link[=store_plot]{store_plot()}} and \code{\link[=store_table]{store_table()}} use for the
-rest of the R session. Calling the function is optional: without it, the
-defaults below are used. The best place is the top of your (main) script.
+Sets the folder and the global options that \code{\link[=store_plot]{store_plot()}} and
+\code{\link[=store_table]{store_table()}} use for the rest of the R session. Call it once at the top of
+your (main) script, files are only written after a folder was chosen.
 }
 \details{
 Every call sets all options. Arguments that are not specified are reset to
@@ -55,18 +51,14 @@ Missing folders are created automatically.
 }
 
 \examples{
-# use the default settings
-# (export = TRUE, dir = "results", overwrite = TRUE, hints = TRUE)
-paperready_setup()
+# store all results in the folder "results"
+paperready_setup("results")
+
+# keep existing files
+paperready_setup("results", overwrite = FALSE)
 
 # only show previews while working on the analysis
 paperready_setup(export = FALSE)
-
-# keep existing files and use another folder
-paperready_setup(dir = "output", overwrite = FALSE)
-
-# back to the default settings
-paperready_setup()
 
 }
 \seealso{

@@ -68,6 +68,9 @@ old = setwd(tempdir())
 if (dev.cur() == 1) dev.new()
 dev.control("enable")
 }
+# choose the folder once at the top of your script
+paperready_setup("results")
+
 # ggplot
 library(ggplot2)
 my_plot = ggplot(mtcars, aes(hp, mpg)) + geom_point()

@@ -71,6 +71,9 @@
 #'
 #' @examples
 #' \dontshow{old = setwd(tempdir())}
+#' # choose the folder once at the top of your script
+#' paperready_setup("results")
+#'
 #' # data frame, stored as .tex by default
 #' store_table(mtcars, "cars")
 #'
@@ -111,6 +114,9 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
 
   # check if export is TRUE or FALSE
   not_logical(variable = export, "export")
+
+  # check if a folder was chosen
+  if (identical(export, TRUE)){check_dir()}
 
   # check if overwrite is TRUE or FALSE
   not_logical(variable = overwrite, "overwrite")
@@ -184,9 +190,6 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
         "x" = "This is not the case for {.val {nested}}."))
     }
   }
-
-  # message user about settings
-  hint_no_setup()
 
   if (is_finished){
 

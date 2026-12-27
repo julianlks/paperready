@@ -20,9 +20,9 @@ library(paperready)
 
 # define once, at the top of your script
 paperready_setup(
+  "results",          # main folder, with subfolders for plots and tables
   export = TRUE,      # FALSE: only show previews, write no files
-  overwrite = FALSE,  # FALSE: keep old versions, TRUE: replace files
-  dir = "results"     # main folder, with subfolders for plots and tables
+  overwrite = FALSE   # FALSE: keep old versions, TRUE: replace files
 )
 
 # every export follows these settings
@@ -79,6 +79,8 @@ my_table = data.frame(
 **Simple:** the setup takes care of everything.
 
 ```r
+paperready_setup("results")
+
 store_plot(my_plot, "figure1.pdf")
 store_table(my_table, "table1.tex")
 ```

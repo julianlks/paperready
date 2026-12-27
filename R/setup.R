@@ -1,8 +1,8 @@
-#' Set the options for the whole session
+#' Set the folder and the options for the whole session
 #'
-#' Sets the global options that [store_plot()] and [store_table()] use for the
-#' rest of the R session. Calling the function is optional: without it, the
-#' defaults below are used. The best place is the top of your (main) script.
+#' Sets the folder and the global options that [store_plot()] and
+#' [store_table()] use for the rest of the R session. Call it once at the top of
+#' your (main) script, files are only written after a folder was chosen.
 #'
 #' @details
 #' Every call sets all options. Arguments that are not specified are reset to
@@ -20,10 +20,11 @@
 #'
 #' Missing folders are created automatically.
 #'
+#' @param dir Name of the folder for all results. It must be a single folder
+#'   name and is only optional if `export = FALSE`. Use `name` in
+#'   [store_plot()] or [store_table()] to create subfolders.
 #' @param export If `TRUE`, files are written. If `FALSE`, plots and tables are
 #'   only shown as a preview.
-#' @param dir Name of the folder for all results. It must be a single folder
-#'   name. Use `name` in [store_plot()] or [store_table()] to create subfolders.
 #' @param overwrite If `TRUE`, existing files are overwritten without a message.
 #'   If `FALSE`, the existing file is kept and the new version is stored with a
 #'   time stamp in a folder `versions` next to it, e.g. in
@@ -37,27 +38,32 @@
 #' @seealso [store_plot()], [store_table()]
 #'
 #' @examples
-#' # use the default settings
-#' # (export = TRUE, dir = "results", overwrite = TRUE, hints = TRUE)
-#' paperready_setup()
+#' # store all results in the folder "results"
+#' paperready_setup("results")
+#'
+#' # keep existing files
+#' paperready_setup("results", overwrite = FALSE)
 #'
 #' # only show previews while working on the analysis
 #' paperready_setup(export = FALSE)
 #'
-#' # keep existing files and use another folder
-#' paperready_setup(dir = "output", overwrite = FALSE)
-#'
-#' # back to the default settings
-#' paperready_setup()
-#'
 #' @export
-paperready_setup = function(export = TRUE, dir = "results", overwrite = TRUE, hints = TRUE){
+paperready_setup = function(dir, export = TRUE, overwrite = TRUE, hints = TRUE){
   
   # check if export is TRUE or FALSE
   not_logical(variable = export, name = "export") 
 
+  # dir is only optional if no files are written
+  if (missing(dir) && identical(export, TRUE)){
+    cli::cli_abort(c(
+    "{.arg dir} must be specified.",
+    "i" = "Choose a folder for your results: {.code paperready_setup(\"results\")}."))
+  }
+
   # check if dir is character (not NA_character_) of length 1 and not empty
-  if (!is.character(dir)){
+  if (missing(dir)){
+    dir = NULL
+  } else if (!is.character(dir)){
     cli::cli_abort(c(
     "{.arg dir} must be a character string.",
     "x" = "You supplied an object of class {.val {class(dir)}}."))
@@ -86,20 +92,16 @@ paperready_setup = function(export = TRUE, dir = "results", overwrite = TRUE, hi
   not_logical(variable = hints, name = "hints")
   
   options(
-    paperready.export = export,
     paperready.dir = dir,
+    paperready.export = export,
     paperready.overwrite = overwrite,
-    paperready.hints = hints,
-    
-    # check if the setup ran
-    paperready.setup = TRUE
+    paperready.hints = hints
   )
   
   if (identical(hints, TRUE)){
 
     # current settings 
-    settings = list(export = export, dir = dir,
-                    overwrite = overwrite, hints = hints)
+    settings = list(export = export, overwrite = overwrite, hints = hints)
 
     # collect all settings that differ from the default
     setup_changes = list()
