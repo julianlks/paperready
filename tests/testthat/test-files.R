@@ -48,3 +48,10 @@ test_that("wrong names give an error and write no file", {
   expect_error(store_table(example_data, "a\\b"), "relative path")
   expect_length(list.files(recursive = TRUE), 0)
 })
+
+test_that("the example in the error message has the right ending", {
+  skip_if_not_installed("ggplot2")
+  local_project()
+  expect_error(store_table(example_data, "../a"), "chapter1/table1.tex", fixed = TRUE)
+  expect_error(store_plot(ggplot2::ggplot(), "../a"), "chapter1/plot1.pdf", fixed = TRUE)
+})

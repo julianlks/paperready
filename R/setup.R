@@ -57,7 +57,7 @@ paperready_setup = function(dir, export = TRUE, overwrite = TRUE, hints = TRUE){
   if (missing(dir) && identical(export, TRUE)){
     cli::cli_abort(c(
     "{.arg dir} must be specified.",
-    "i" = "Choose a folder for your results: {.code paperready_setup(\"results\")}."))
+    "i" = "Choose any folder name, e.g. {.code paperready_setup(\"results\")}."))
   }
 
   # check if dir is character (not NA_character_) of length 1 and not empty

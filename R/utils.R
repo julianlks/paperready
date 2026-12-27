@@ -28,7 +28,7 @@ check_dir = function(call = parent.frame()){
   if (is.null(get_setting("dir"))){
     cli::cli_abort(c(
       "A folder must be chosen before files can be written.",
-      "i" = "Add {.code paperready_setup(\"results\")} at the top of your script. You can use any folder name.",
+      "i" = "Choose any folder name at the top of your script, e.g. {.code paperready_setup(\"results\")}.",
       "i" = "Use {.code export = FALSE} for a preview without files."),
       call = call)
   }
@@ -160,7 +160,7 @@ check_name = function(name, type, rm_spaces, call = parent.frame()){
     cli::cli_abort(c(
     "{.arg name} must be a relative path inside the {type}s folder.",
     "x" = "You supplied {.val {name}}.",
-    "i" = "Use {.val /} to create subfolders within {.path {folder}} i.e. {.val chapter1/{type}1}."),
+    "i" = "Use {.val /} to create subfolders within {.path {folder}}, e.g. {.val chapter1/{type}1{allowed[1]}}."),
     call = call)
   }
 
