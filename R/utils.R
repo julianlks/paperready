@@ -181,26 +181,39 @@ build_path = function(name, type, overwrite){
   path
 }
 
-# check if digits is a single whole number (0 is allowed)
+# check if digits is a single whole number (0 is allowed) or NULL (no rounding)
 check_digits = function(digits, call = parent.frame()){
 
-  if (!(is.numeric(digits) && length(digits) == 1 && is.finite(digits) && digits >= 0 && digits == round(digits))){
+  if (!is.null(digits) && !(is.numeric(digits) && length(digits) == 1 && is.finite(digits) && digits >= 0 && digits == round(digits))){
     cli::cli_abort(c(
-      "{.arg digits} must be a single whole number (0 or larger).",
-      "x" = "You supplied {.val {digits}}."),
+      "{.arg digits} must be a single whole number (0 or larger) or {.code NULL}.",
+      "x" = "You supplied {.val {digits}}.",
+      "i" = "Use {.code digits = NULL} to export the numbers without rounding."),
       call = call)
   }
 }
 
 # turn numbers into text with a fixed number of digits, columns with only whole numbers get no digits
+# digits = NULL keeps the numbers as they are
 format_numbers = function(column, digits, leading_zero){
 
-  if (all(column == round(column), na.rm = TRUE)){
-    digits = 0
-  }
+  if (is.null(digits)){
 
-  # + 0 turns -0 into 0
-  text = sprintf(paste0("%.", digits, "f"), round(column, digits) + 0)
+    # one by one, otherwise all numbers would get the same number of digits
+    text = c()
+    for (i in seq_along(column)){
+      text[i] = format(column[i], digits = 15, scientific = FALSE)
+    }
+
+  } else {
+
+    if (all(column == round(column), na.rm = TRUE)){
+      digits = 0
+    }
+
+    # + 0 turns -0 into 0
+    text = sprintf(paste0("%.", digits, "f"), round(column, digits) + 0)
+  }
 
   # 0.357 becomes .357
   if (identical(leading_zero, FALSE)){

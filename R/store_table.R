@@ -1,4 +1,4 @@
-store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TRUE, formatting = TRUE, export = get_setting("export"), overwrite = get_setting("overwrite"), rm_spaces = TRUE){
+store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TRUE, export = get_setting("export"), overwrite = get_setting("overwrite"), rm_spaces = TRUE){
 
   # check if export is TRUE or FALSE
   not_logical(variable = export, "export")
@@ -15,10 +15,7 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
   # check if escape is TRUE or FALSE
   not_logical(variable = escape, "escape")
 
-  # check if formatting is TRUE or FALSE
-  not_logical(variable = formatting, "formatting")
-
-  # check if digits is a whole number
+  # check if digits is a whole number or NULL
   check_digits(digits)
 
   # check if name is in the right format, replace spaces and add the ending
@@ -101,13 +98,13 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
     is_number = c()
     for (i in seq_along(table)){
       is_number[i] = is.numeric(table[[i]])
-      if (is_number[i] && identical(formatting, TRUE)){
+      if (is_number[i]){
         table[[i]] = format_numbers(table[[i]], digits = digits, leading_zero = leading_zero)
       }
     }
 
     # warn if the table is too wide for the AEA guidelines
-    if (ncol(table) > 9 && identical(formatting, TRUE)){
+    if (ncol(table) > 9){
       cli::cli_warn(c(
         "The table has {ncol(table)} columns.",
         "i" = "The AEA guidelines allow at most 9 columns, including the row labels."))
@@ -127,6 +124,8 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
         table = build_table(table, is_number = is_number, format = c(tex = "latex", html = "html")[[ext]], escape = escape)
       }
       if (ext == "tex" && !is_kable){hint_latex_packages()}
+      # remove the empty line that kable adds at the top
+      if (ext == "tex"){table = sub("^\n+", "", as.character(table))}
       if (ext == "html"){table = html_page(table, add_lines = !is_kable)}
       writeLines(enc2utf8(as.character(table)), path, useBytes = TRUE)
     }
