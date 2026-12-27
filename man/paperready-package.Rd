@@ -8,6 +8,14 @@
 \description{
 Saves plots and tables with one simple command each, using consistent folders, file names and formats. Existing files can be kept as time-stamped versions. Supports 'ggplot2' and base R plots as well as data frames and finished tables created with 'knitr', 'modelsummary' or 'stargazer'.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/julianlks/paperready}
+  \item Report bugs at \url{https://github.com/julianlks/paperready/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Julian Bach \email{julianbach1@gmx.net}
 

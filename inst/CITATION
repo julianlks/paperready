@@ -1,0 +1,10 @@
+citHeader("If you found paperready helpful, citing it is appreciated:")
+
+bibentry(
+  bibtype = "Manual",
+  title = "paperready: Export Plots and Tables for Research Papers",
+  author = person("Julian", "Bach"),
+  year = "2026",
+  note = paste("R package version", meta$Version),
+  url = "https://github.com/julianlks/paperready"
+)
