@@ -82,8 +82,7 @@
 #' @param rm_spaces If `TRUE`, spaces in `name` are replaced with `_`, because
 #'   they often cause problems in LaTeX.
 #'
-#' @return `NULL`, invisibly. The function is called to write the file or to
-#'   show the table.
+#' @return No return value, called to store or show the table.
 #'
 #' @seealso [store_plot()], [paperready_setup()]
 #'

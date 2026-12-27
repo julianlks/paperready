@@ -45,8 +45,7 @@ new version is stored (see below). The default is set in
 they often cause problems in LaTeX.}
 }
 \value{
-\code{NULL}, invisibly. The function is called to write the file or to
-show the table.
+No return value, called to store or show the table.
 }
 \description{
 Saves a data frame or a finished table as LaTeX, HTML or CSV file. Folders,

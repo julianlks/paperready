@@ -26,17 +26,19 @@
 #'   name. Use `name` in [store_plot()] or [store_table()] to create subfolders.
 #' @param overwrite If `TRUE`, existing files are overwritten without a message.
 #'   If `FALSE`, the existing file is kept and the new version is stored with a
-#'   time stamp in a folder `versions` next to the existing file.
+#'   time stamp in a folder `versions` next to it, e.g. in
+#'   `results/plots/versions/` for a file in `results/plots/`.
 #' @param hints If `TRUE`, helpful information is shown in the console. Errors
-#'   and changes of your input are always shown.
+#'   and automatic changes, e.g. replaced spaces in a file name, are always
+#'   shown.
 #'
-#' @return `NULL`, invisibly. The function is called to set the options.
+#' @return No return value, called to set the options.
 #'
 #' @seealso [store_plot()], [store_table()]
 #'
 #' @examples
 #' # use the default settings
-#' paperready_setup()
+#' paperready_setup(export = TRUE, dir = "results", overwrite = TRUE, hints = TRUE)
 #'
 #' # only show previews while working on the analysis
 #' paperready_setup(export = FALSE)
@@ -44,7 +46,7 @@
 #' # keep existing files and use another folder
 #' paperready_setup(dir = "output", overwrite = FALSE)
 #'
-#' # back to the default settings
+#' # short form for the default settings
 #' paperready_setup()
 #'
 #' @export
