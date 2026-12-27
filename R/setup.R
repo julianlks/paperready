@@ -18,7 +18,9 @@
 #' * plots in `<dir>/plots/`
 #' * tables in `<dir>/tables/`
 #'
-#' Missing folders are created automatically.
+#' Missing folders are created automatically. Without a setup, you are asked once
+#' before the folder `results` is created. Scripts that cannot ask, e.g. when
+#' rendering a document, need a setup or an existing folder `results`.
 #'
 #' @param export If `TRUE`, files are written. If `FALSE`, plots and tables are
 #'   only shown as a preview.

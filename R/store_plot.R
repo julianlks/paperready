@@ -41,6 +41,7 @@
 #' @examplesIf requireNamespace("ggplot2", quietly = TRUE)
 #' \dontshow{
 #' old = setwd(tempdir())
+#' dir.create("results", showWarnings = FALSE)
 #' if (dev.cur() == 1) dev.new()
 #' dev.control("enable")
 #' }
@@ -108,6 +109,9 @@ store_plot = function(plot, name, width = 7, height = width / 1.618, export = ge
   hint_no_setup()
 
   if (identical(export, TRUE)){
+
+    # ask before the results folder is created if no setup ran
+    check_folder()
 
     # draw the plot in a temporary file first, an error in the plot must not damage an existing file
     ending = paste0(".", tools::file_ext(name))

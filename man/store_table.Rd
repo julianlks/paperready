@@ -97,7 +97,10 @@ The same applies to subfolders, e.g.
 }
 
 \examples{
-\dontshow{old = setwd(tempdir())}
+\dontshow{
+old = setwd(tempdir())
+dir.create("results", showWarnings = FALSE)
+}
 # data frame, stored as .tex by default
 store_table(mtcars, "cars")
 
