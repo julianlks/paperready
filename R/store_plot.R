@@ -117,11 +117,7 @@ store_plot = function(plot, name, width = 7, height = width / 1.618, export = ge
     path = build_path(name, type = "plot", overwrite = overwrite)
 
     # store pdf or png
-    if (!file.copy(temp_file, path, overwrite = TRUE)){
-      cli::cli_abort(c(
-        "The plot could not be stored in {.path {path}}.",
-        "i" = "Check if the file is open in another program."))
-    }
+    store_file(temp_file, path, type = "plot")
 
   } else{
     draw_plot(plot)

@@ -83,3 +83,25 @@ test_that("pdf() is used if no other device is available", {
   store_plot(p, "a.pdf")
   expect_gt(file.size("results/plots/a.pdf"), 1000)
 })
+
+test_that("the active plot window does not change", {
+  skip_if_not_installed("ggplot2")
+  local_project()
+  grDevices::pdf(NULL)
+  first = grDevices::dev.cur()
+  grDevices::pdf(NULL)
+  second = grDevices::dev.cur()
+  grDevices::pdf(NULL)
+  third = grDevices::dev.cur()
+  withr::defer(for (device in c(first, second, third)){grDevices::dev.off(device)})
+  grDevices::dev.set(second)
+  store_plot(ggplot2::ggplot(), "a")
+  expect_equal(grDevices::dev.cur(), second)
+})
+
+test_that("width must be finite and name must not only be an ending", {
+  skip_if_not_installed("ggplot2")
+  local_project()
+  expect_error(store_plot(ggplot2::ggplot(), "a", width = Inf), "single positive number")
+  expect_error(store_plot(ggplot2::ggplot(), "chapter1/.pdf"), "name of the file")
+})

@@ -221,12 +221,12 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
 
   if (identical(export, TRUE)){
 
-    # create the folders and the path (time-stamped version if overwrite = FALSE)
-    path = build_path(name, type = "table", overwrite = overwrite)
+    # write the table to a temporary file first, an error must not damage an existing file
+    temp_file = tempfile(fileext = paste0(".", ext))
 
-    # store csv, tex or html
+    # csv, tex or html
     if (ext == "csv"){
-      utils::write.csv(table, path, row.names = FALSE, quote = which(!is_number), fileEncoding = "UTF-8")
+      utils::write.csv(table, temp_file, row.names = FALSE, quote = which(!is_number), fileEncoding = "UTF-8")
     } else {
       if (is_finished){
         table = finished_table(table, type = type, format = needed_format, escape = escape)
@@ -241,8 +241,13 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
       } else {
         table = html_page(table, add_lines = !is_finished)
       }
-      writeLines(enc2utf8(as.character(table)), path, useBytes = TRUE)
+      writeLines(enc2utf8(as.character(table)), temp_file, useBytes = TRUE)
     }
+
+    # create the folders and the path (time-stamped version if overwrite = FALSE)
+    path = build_path(name, type = "table", overwrite = overwrite)
+
+    store_file(temp_file, path, type = "table")
 
   } else {
 

@@ -15,6 +15,7 @@ get_setting = function(name){
 not_logical = function(variable, name, call = parent.frame()){
 
   if (!identical(variable, TRUE) && !identical(variable, FALSE)){
+  if (is.null(variable)){variable = "NULL"}
   cli::cli_abort(c(
     "{.arg {name}} must be {.code TRUE} or {.code FALSE}.",
     "x" = "You supplied {.val {variable}}."), 
@@ -59,7 +60,7 @@ hint_latex_packages = function(type){
 # check if width and height settings are acceptable
 check_numeric = function(variable, name, call = parent.frame()){
 
-  if (!(is.numeric(variable) && length(variable) == 1 && !is.na(variable) && variable > 0)){
+  if (!(is.numeric(variable) && length(variable) == 1 && is.finite(variable) && variable > 0)){
     cli::cli_abort(c(
       "{.arg {name}} must be a single positive number.",
       "x" = "You supplied {.val {variable}}."),
@@ -101,12 +102,18 @@ draw_file = function(plot, width, height, ending){
 
   file = tempfile(fileext = ending)
 
+  # plot window that is active now, it must be active again afterwards
+  active = grDevices::dev.cur()
+
   if (ending == ".pdf"){
     open_pdf(file, width = width, height = height)
   } else {
     grDevices::png(file, width = width, height = height, res = 300, units = "in")
   }
-  on.exit(grDevices::dev.off())
+  on.exit({
+    grDevices::dev.off()
+    if (active > 1){grDevices::dev.set(active)}
+  })
 
   draw_plot(plot)
 
@@ -143,11 +150,11 @@ check_name = function(name, type, rm_spaces, call = parent.frame()){
     cli::cli_abort(c(
     "{.arg name} must not be empty."),
     call = call)
-  } else if (endsWith(name, "/")){
+  } else if (endsWith(name, "/") || basename(name) %in% allowed){
     cli::cli_abort(c(
     "{.arg name} must end with the name of the file.",
     "x" = "You supplied {.val {name}}.",
-    "i" = "Add a name after {.val /}, i.e. {.val {name}{type}1}."),
+    "i" = "For example: {.val {type}1{allowed[1]}}."),
     call = call)
   } else if (!tools::file_ext(name) %in% c(sub(".", "", allowed, fixed = TRUE), "")){
     cli::cli_abort(c(
@@ -228,6 +235,19 @@ build_path = function(name, type, overwrite){
   path
 }
 
+# copy the finished temporary file to its final path
+store_file = function(temp_file, path, type, call = parent.frame()){
+
+  copied = suppressWarnings(file.copy(temp_file, path, overwrite = TRUE))
+
+  if (!copied || dir.exists(path)){
+    cli::cli_abort(c(
+      "The {type} could not be stored in {.path {path}}.",
+      "i" = "Check if the file is open in another program and if you are allowed to write in this folder."),
+      call = call)
+  }
+}
+
 # check if digits is a single whole number (0 is allowed) or NULL (no rounding)
 check_digits = function(digits, call = parent.frame()){
 
@@ -249,7 +269,7 @@ format_numbers = function(column, digits, leading_zero){
     # one by one, otherwise all numbers would get the same number of digits
     text = c()
     for (i in seq_along(column)){
-      text[i] = format(column[i], digits = 15, scientific = FALSE)
+      text[i] = format(column[i], digits = 15, scientific = FALSE, decimal.mark = ".")
     }
 
   } else {
@@ -288,50 +308,46 @@ escape_text = function(text, format){
   text
 }
 
-# put a \ in front of special LaTeX characters, but keep formulas ($...$) and characters that are already escaped
-escape_outside_formulas = function(text){
+# undo the escaping of special LaTeX characters
+unescape_text = function(text){
 
-  text = as.character(text)
-
-  for (i in seq_along(text)){
-
-    if (is.na(text[i])){next}
-
-    # odd parts are normal text, even parts are formulas
-    parts = strsplit(paste0(text[i], " "), "(?<!\\\\)\\$", perl = TRUE)[[1]]
-
-    # a single $ is no formula
-    if (length(parts) %% 2 == 0){
-      last = length(parts)
-      parts = c(parts[seq_len(last - 2)], paste0(parts[last - 1], "\\$", parts[last]))
-    }
-
-    for (j in seq(1, length(parts), by = 2)){
-      parts[j] = gsub("(?<!\\\\)([#%&_])", "\\\\\\1", parts[j], perl = TRUE)
-      parts[j] = gsub("(?<!\\\\)\\^", "\\\\textasciicircum{}", parts[j], perl = TRUE)
-    }
-
-    text[i] = sub(" $", "", paste(parts, collapse = "$"))
-  }
-
-  text
+  text = gsub("\\\\([#$%&_{}])", "\\1", text)
+  text = gsub("\\textasciicircum{}", "^", text, fixed = TRUE)
+  text = gsub("\\textasciitilde{}", "~", text, fixed = TRUE)
+  gsub("\\textbackslash{}", "\\", text, fixed = TRUE)
 }
 
-# escape all texts of a tinytable (modelsummary does not do this, names such as gdp_growth would give an error in LaTeX)
-escape_tinytable = function(table){
+# tinytable escapes everything, bring back formulas ($...$ or \(...\)), LaTeX commands and characters that were already escaped
+restore_latex = function(code){
 
-  table = tinytable::format_tt(table, fn = escape_outside_formulas)
+  # "$5 and $6" and "GDP ($)" are no formulas, a formula ends before the next cell (&)
+  keep = paste(
+    "\\\\textbackslash\\{\\}\\\\[#$%&_{}]",
+    "\\\\\\$(?![\\s)])(?:[^$&]|\\\\&)*?(?<!\\s)\\\\\\$(?!\\d)",
+    "\\\\textbackslash\\{\\}\\(.*?\\\\textbackslash\\{\\}\\)",
+    "\\\\textbackslash\\{\\}(?:label|ref|eqref|pageref|autoref|cref|Cref|cite[a-z]*|url|href|includegraphics)(?:\\[[^]]*\\])?\\\\\\{.*?\\\\\\}",
+    sep = "|")
 
-  # not every table has all of these parts
-  for (part in c("colnames", "caption", "notes", "groupi", "groupj")){
-    table = tryCatch({
-      new_table = tinytable::format_tt(table, i = part, fn = escape_outside_formulas)
-      tinytable::save_tt(new_table, output = "latex")
-      new_table
-    }, error = function(e) table)
+  for (i in seq_along(code)){
+
+    # odd parts are normal text, even parts are formulas or commands
+    parts = regmatches(code[i], gregexpr(keep, code[i], perl = TRUE), invert = NA)[[1]]
+
+    for (j in seq_along(parts)){
+      if (j %% 2 == 0){
+        parts[j] = unescape_text(parts[j])
+      } else {
+        # other commands, e.g. \textbf{...}
+        parts[j] = gsub("\\\\([{}])", "\\1", parts[j])
+        parts[j] = gsub("\\textbackslash{}", "\\", parts[j], fixed = TRUE)
+      }
+    }
+
+    code[i] = paste(parts, collapse = "")
   }
 
-  table
+  # LaTeX would read a [ or * at the beginning of a row as an option and not as text
+  sub("^([[*])", "{}\\1", code)
 }
 
 # turn \n into a line break inside the cell (align is "l" or "r")
@@ -377,7 +393,7 @@ table_type = function(table){
     "kable"
   } else if (inherits(table, "tinytable")){
     "tinytable"
-  } else if (is.character(table) && any(grepl("\\\\begin\\{(tabular|longtable|tblr|talltblr)|<table", table))){
+  } else if (is.character(table) && any(grepl("\\\\begin\\{(tabular|longtable|tblr|talltblr|longtblr)|<table", table))){
     "code"
   } else {
     "unknown"
@@ -400,12 +416,15 @@ table_format = function(table, type){
 # LaTeX or HTML code of a finished table
 finished_table = function(table, type, format, escape){
 
-  if (type == "tinytable"){
-    if (format == "latex" && identical(escape, TRUE)){table = escape_tinytable(table)}
-    table = tinytable::save_tt(table, output = format)
-  }
+  # modelsummary does not escape names such as gdp_growth, they would give an error in LaTeX
+  escape_names = type == "tinytable" && format == "latex" && identical(escape, TRUE)
 
-  code = unlist(strsplit(as.character(table), "\n", fixed = TRUE))
+  if (escape_names){table = tinytable::format_tt(table, escape = TRUE)}
+  if (type == "tinytable"){table = tinytable::save_tt(table, output = format)}
+
+  code = unlist(strsplit(enc2utf8(as.character(table)), "\n", fixed = TRUE))
+
+  if (escape_names){code = restore_latex(code)}
 
   if (format == "latex"){code = remove_table_environment(code)}
 

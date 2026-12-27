@@ -133,14 +133,39 @@ test_that("a star at the beginning of a row is kept in LaTeX", {
   expect_in_file("tables/a.tex", "{}*y")
 })
 
-test_that("special characters are escaped outside of formulas", {
-  expect_equal(escape_outside_formulas("gdp_growth"), "gdp\\_growth")
-  expect_equal(escape_outside_formulas("I(x^2) 5% #1 A & B"), "I(x\\textasciicircum{}2) 5\\% \\#1 A \\& B")
-  expect_equal(escape_outside_formulas("$\\beta_1$ of gdp_growth"), "$\\beta_1$ of gdp\\_growth")
-  expect_equal(escape_outside_formulas("$a_1$ and $b^2$"), "$a_1$ and $b^2$")
-  expect_equal(escape_outside_formulas("gdp\\_growth"), "gdp\\_growth")
-  expect_equal(escape_outside_formulas("price_1 in $"), "price\\_1 in \\$")
-  expect_equal(escape_outside_formulas(c("", NA, "2.055***", " a ")), c("", NA, "2.055***", " a "))
+test_that("special characters are escaped outside of formulas and commands", {
+  skip_if_not_installed("tinytable")
+
+  # text in the LaTeX file for a text in a tinytable
+  escaped = function(text){
+    code = finished_table(tinytable::tt(data.frame(a = text, b = 1)), type = "tinytable", format = "latex", escape = TRUE)
+    sub(" & 1 \\\\\\\\$", "", code[grep(" & 1 ", code, fixed = TRUE)])
+  }
+
+  expect_equal(escaped("gdp_growth"), "gdp\\_growth")
+  expect_equal(escaped("I(x^2) 5% #1 A & B"), "I(x\\textasciicircum{}2) 5\\% \\#1 A \\& B")
+  expect_equal(escaped("$\\beta_1$ of gdp_growth"), "$\\beta_1$ of gdp\\_growth")
+  expect_equal(escaped("$a_1$ and $b^2$"), "$a_1$ and $b^2$")
+  expect_equal(escaped("\\(a_1\\) and a_1"), "\\(a_1\\) and a\\_1")
+  expect_equal(escaped("gdp\\_growth"), "gdp\\_growth")
+  expect_equal(escaped("price_1 in $"), "price\\_1 in \\$")
+  expect_equal(escaped("$5 and $6"), "\\$5 and \\$6")
+  expect_equal(escaped("GDP ($) per capita ($)"), "GDP (\\$) per capita (\\$)")
+  expect_equal(escaped("My_title \\label{tab:my_table}"), "My\\_title \\label{tab:my_table}")
+  expect_equal(escaped("\\cite[p_1]{a_b} \\textbf{a_b}"), "\\cite[p_1]{a_b} \\textbf{a\\_b}")
+  expect_equal(escaped(c("[x] y", "*z*")), c("{}[x] y", "{}*z*"))
+})
+
+test_that("escaping does not change numbers and formats of tinytable tables", {
+  skip_if_not_installed("tinytable")
+  local_project()
+  tab = tinytable::tt(data.frame(a_1 = c("x_1", "y"), n = c(1.23456, NA), p = c(0.123, 0.5)))
+  tab = tinytable::format_tt(tab, j = 2, digits = 2, num_fmt = "decimal")
+  tab = tinytable::format_tt(tab, j = 3, fn = function(x) paste0(x * 100, "%"))
+  tab = tinytable::format_tt(tab, replace = "-")
+  store_table(tab, "a")
+  expect_in_file("tables/a.tex", "x\\_1 & 1.23 & 12.3\\%")
+  expect_in_file("tables/a.tex", "y & - & 50\\%")
 })
 
 test_that("tinytable tables are escaped in LaTeX", {
@@ -155,4 +180,17 @@ test_that("tinytable tables are escaped in LaTeX", {
   expect_in_file("tables/b.tex", "gdp_growth")
   store_table(tab, "c.html")
   expect_in_file("tables/c.html", "gdp_growth")
+})
+
+test_that("a decimal comma in the R options does not change the file", {
+  local_project()
+  withr::local_options(OutDec = ",")
+  store_table(data.frame(a = c(1.5, 2.25), b = c("x", "y")), "a.csv", digits = NULL)
+  expect_equal(utils::read.csv(file.path("results", "tables", "a.csv"))$a, c(1.5, 2.25))
+})
+
+test_that("a clear error is shown if the file cannot be written", {
+  local_project()
+  dir.create(file.path("results", "tables", "a.tex"), recursive = TRUE)
+  expect_error(store_table(data.frame(a = 1), "a"), "could not be stored")
 })
