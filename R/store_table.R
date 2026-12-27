@@ -146,9 +146,7 @@ store_table = function(table, name, digits = 3, leading_zero = TRUE, escape = TR
     cli::cli_abort(c(
       "{.arg table} must be a data frame or a finished table.",
       "x" = "{.code {table_input}} is of class {.val {class(table)}}.",
-      "i" = "Finished tables can be created with {.fun kable}, {.fun modelsummary} or {.fun stargazer}.",
-      "i" = "For a regression, create the table first: {.code my_table = modelsummary(my_model)}.",
-      "i" = "A matrix can be converted with {.code as.data.frame()}."))
+      "i" = "Create a finished table with {.fun modelsummary}, {.fun stargazer} or {.fun kable}."))
   }
 
   if (is_finished){
