@@ -241,11 +241,11 @@ escape_text = function(text, format){
   text
 }
 
-# turn \n into a line break inside the cell
-break_lines = function(text, format){
+# turn \n into a line break inside the cell (align is "l" or "r")
+break_lines = function(text, format, align){
 
   if (format == "latex"){
-    kableExtra::linebreak(text, align = "c")
+    kableExtra::linebreak(text, align = align)
   } else {
     gsub("\n", "<br>", text, fixed = TRUE)
   }
@@ -255,19 +255,22 @@ break_lines = function(text, format){
 build_table = function(table, is_number, format, escape){
 
   header = names(table)
+  align = ifelse(is_number, "r", "l")
 
   # escape first, otherwise the commands for the line breaks would be escaped as well
   for (i in seq_along(table)){
     table[[i]] = as.character(table[[i]])
     if (identical(escape, TRUE)){table[[i]] = escape_text(table[[i]], format)}
-    table[[i]] = break_lines(table[[i]], format)
+    table[[i]] = break_lines(table[[i]], format, align = align[i])
   }
 
   if (identical(escape, TRUE)){header = escape_text(header, format)}
-  header = break_lines(header, format)
+  for (i in seq_along(header)){
+    header[i] = break_lines(header[i], format, align = align[i])
+  }
 
   knitr::kable(table, format = format, booktabs = TRUE, escape = FALSE, row.names = FALSE,
-               col.names = header, align = ifelse(is_number, "r", "l"), linesep = "")
+               col.names = header, align = align, linesep = "")
 }
 
 # complete HTML page around the table, needed for umlauts (and for the horizontal lines if add_lines = TRUE)
