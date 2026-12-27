@@ -1,8 +1,8 @@
 #' Set the options for the whole session
 #'
-#' Sets the options that [store_plot()] and [store_table()] use for the rest of
-#' the R session. Calling the function is optional: without it, the defaults
-#' below are used. The best place is the top of your (main) script.
+#' Sets the global options that [store_plot()] and [store_table()] use for the
+#' rest of the R session. Calling the function is optional: without it, the
+#' defaults below are used. The best place is the top of your (main) script.
 #'
 #' @details
 #' Every call sets all options. Arguments that are not specified are reset to
@@ -38,7 +38,8 @@
 #'
 #' @examples
 #' # use the default settings
-#' paperready_setup(export = TRUE, dir = "results", overwrite = TRUE, hints = TRUE)
+#' # (export = TRUE, dir = "results", overwrite = TRUE, hints = TRUE)
+#' paperready_setup()
 #'
 #' # only show previews while working on the analysis
 #' paperready_setup(export = FALSE)
@@ -46,7 +47,7 @@
 #' # keep existing files and use another folder
 #' paperready_setup(dir = "output", overwrite = FALSE)
 #'
-#' # short form for the default settings
+#' # back to the default settings
 #' paperready_setup()
 #'
 #' @export
