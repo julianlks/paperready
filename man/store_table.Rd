@@ -104,39 +104,41 @@ about significance stars, also use \verb{\\usepackage[T1]\{fontenc\}}.
 \section{Versions}{
 
 If \code{overwrite = FALSE} and the file already exists, the existing file is not
-changed. The new version is stored in the subfolder \code{versions} with a time
-stamp, e.g. \verb{versions/table1_2026-12-27_104500.tex}.
+changed. The new version gets a time stamp and is stored in a folder
+\code{versions}, which is created next to the existing file:
+\itemize{
+\item existing file: \code{results/tables/table1.tex}
+\item new version: \verb{results/tables/versions/table1_2026-12-27_104500.tex}
+}
+
+The same applies to subfolders, e.g.
+\verb{results/tables/chapter1/versions/}.
 }
 
 \examples{
-# files are stored in the working directory, here in a temporary folder
-old = setwd(tempdir())
-
-my_table = data.frame(
-  Variable = c("Miles per gallon", "Weight\n(1,000 lbs)"),
-  Mean = c(mean(mtcars$mpg), mean(mtcars$wt)),
-  N = c(32, 32)
-)
-
-# stored in results/tables/summary.tex
-store_table(my_table, "summary")
-
-# other formats and digits
-store_table(my_table, "summary.html")
-store_table(my_table, "summary.csv", digits = 1)
-
-# finished kable table
-my_kable = knitr::kable(my_table, format = "latex", booktabs = TRUE)
-store_table(my_kable, "chapter1/summary")
-
 \dontrun{
+# data frame
+store_table(mtcars, "cars")
+
+# other format and digits
+store_table(mtcars, "cars.csv", digits = 1)
+
+# in a subfolder
+store_table(mtcars, "chapter1/cars")
+
+# only show a preview
+store_table(mtcars, "cars", export = FALSE)
+
+# kable table
+my_table = knitr::kable(mtcars, format = "latex", booktabs = TRUE)
+store_table(my_table, "cars_kable")
+
 # regression table
+library(modelsummary)
 my_model = lm(mpg ~ hp, data = mtcars)
-my_table = modelsummary::modelsummary(my_model)
+my_table = modelsummary(my_model)
 store_table(my_table, "regression")
 }
-
-setwd(old)
 
 }
 \seealso{

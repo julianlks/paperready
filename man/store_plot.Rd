@@ -48,10 +48,12 @@ versions are handled automatically.
 \strong{Base R plots:} draw the plot first, save it with
 \code{\link[grDevices:recordplot]{grDevices::recordPlot()}} and pass the result (see the examples). Recorded
 plots only work in the R session in which they were created.
+Scripts that are run with \code{Rscript} do not record plots by default. Add
+\verb{pdf(NULL); dev.control("enable")} before drawing the plot.
 
 The file format follows from the ending of \code{name}: \code{.pdf} (default) or
 \code{.png}. PDF files are vector graphics and can be scaled without loss of
-quality. PNG files are stored with 300 dpi.
+quality.
 
 The default width of 7 inches and the golden ratio for the height are
 conventions of this package and can be changed in every call.
@@ -59,32 +61,38 @@ conventions of this package and can be changed in every call.
 \section{Versions}{
 
 If \code{overwrite = FALSE} and the file already exists, the existing file is not
-changed. The new version is stored in the subfolder \code{versions} with a time
-stamp, e.g. \verb{versions/figure1_2026-12-27_104500.pdf}.
+changed. The new version gets a time stamp and is stored in a folder
+\code{versions}, which is created next to the existing file:
+\itemize{
+\item existing file: \code{results/plots/figure1.pdf}
+\item new version: \verb{results/plots/versions/figure1_2026-12-27_104500.pdf}
+}
+
+The same applies to subfolders, e.g.
+\verb{results/plots/chapter1/versions/}.
 }
 
 \examples{
-# files are stored in the working directory, here in a temporary folder
-old = setwd(tempdir())
+\dontrun{
+# ggplot
+library(ggplot2)
+my_plot = ggplot(mtcars, aes(hp, mpg)) + geom_point()
+store_plot(my_plot, "figure1")
 
 # base R plot: draw it, record it, store it
 plot(mtcars$hp, mtcars$mpg)
 my_plot = recordPlot()
-store_plot(my_plot, "figure1", export = FALSE)
+store_plot(my_plot, "figure2")
 
-# ggplot
-if (requireNamespace("ggplot2", quietly = TRUE)) {
-  my_plot = ggplot2::ggplot(mtcars, ggplot2::aes(hp, mpg)) +
-    ggplot2::geom_point()
+# PNG in a subfolder
+store_plot(my_plot, "chapter1/figure2.png")
 
-  # stored in results/plots/figure2.pdf
-  store_plot(my_plot, "figure2")
+# other size
+store_plot(my_plot, "figure2", width = 5, height = 5)
 
-  # PNG in a subfolder with another size
-  store_plot(my_plot, "chapter1/figure2.png", width = 5, height = 5)
+# only show the plot
+store_plot(my_plot, "figure2", export = FALSE)
 }
-
-setwd(old)
 
 }
 \seealso{

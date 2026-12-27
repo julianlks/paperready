@@ -26,7 +26,7 @@
 #'   name. Use `name` in [store_plot()] or [store_table()] to create subfolders.
 #' @param overwrite If `TRUE`, existing files are overwritten without a message.
 #'   If `FALSE`, the existing file is kept and the new version is stored with a
-#'   time stamp in the subfolder `versions`.
+#'   time stamp in a folder `versions` next to the existing file.
 #' @param hints If `TRUE`, helpful information is shown in the console. Errors
 #'   and changes of your input are always shown.
 #'
