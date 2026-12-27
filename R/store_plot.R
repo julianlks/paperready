@@ -105,21 +105,20 @@ store_plot = function(plot, name, width = 7, height = width / 1.618, export = ge
 
   if (identical(export, TRUE)){
 
+    # draw the plot in a temporary file first, an error in the plot must not damage an existing file
+    ending = paste0(".", tools::file_ext(name))
+    temp_file = draw_file(plot, width = width, height = height, ending = ending)
+
     # create the folders and the path (time-stamped version if overwrite = FALSE)
     path = build_path(name, type = "plot", overwrite = overwrite)
 
     # store pdf or png
-    if(endsWith(path, ".pdf")){
-      grDevices::pdf(path, width = width, height = height)
-      on.exit(grDevices::dev.off())
-    } else {
-      grDevices::png(path, width = width, height = height, res = 300, units = "in")
-      on.exit(grDevices::dev.off())
+    if (!file.copy(temp_file, path, overwrite = TRUE)){
+      cli::cli_abort(c(
+        "The plot could not be stored in {.path {path}}.",
+        "i" = "Check if the file is open in another program."))
     }
 
-    # store either ggplot or base R plot 
-    
-    draw_plot(plot)
   } else{
     draw_plot(plot)
   }

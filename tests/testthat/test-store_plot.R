@@ -50,3 +50,18 @@ test_that("empty recorded plots give an error", {
   expect_error(store_plot(grDevices::recordPlot(), "a"), "empty plot")
   expect_length(list.files(recursive = TRUE), 0)
 })
+
+test_that("an error in the plot does not damage an existing file", {
+  skip_if_not_installed("ggplot2")
+  local_project()
+  p = ggplot2::ggplot(mtcars, ggplot2::aes(hp, mpg)) + ggplot2::geom_point()
+  broken = ggplot2::ggplot(mtcars, ggplot2::aes(hp, not_there)) + ggplot2::geom_point()
+  store_plot(p, "a")
+  before = tools::md5sum("results/plots/a.pdf")
+  devices = grDevices::dev.list()
+  expect_error(store_plot(broken, "a"))
+  expect_error(store_plot(broken, "b/c"))
+  expect_equal(tools::md5sum("results/plots/a.pdf"), before)
+  expect_false(dir.exists("results/plots/b"))
+  expect_equal(grDevices::dev.list(), devices)
+})

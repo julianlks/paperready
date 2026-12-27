@@ -42,6 +42,7 @@ test_that("wrong names give an error and write no file", {
   expect_error(store_table(example_data, NA_character_), "NA")
   expect_error(store_table(example_data, ""), "empty")
   expect_error(store_table(example_data, "a.pdf"), "must end with")
+  expect_error(store_table(example_data, "a/"), "name of the file")
   expect_error(store_table(example_data, "/a"), "relative path")
   expect_error(store_table(example_data, "../a"), "relative path")
   expect_error(store_table(example_data, "a\\b"), "relative path")

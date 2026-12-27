@@ -72,7 +72,7 @@ paperready_setup = function(export = TRUE, dir = "results", overwrite = TRUE, hi
   } else if (dir == ""){
     cli::cli_abort(c(
     "{.arg dir} must not be empty."))
-  } else if (grepl("/", dir, fixed = TRUE) || grepl("\\", dir, fixed = TRUE)){
+  } else if (grepl("/", dir, fixed = TRUE) || grepl("\\", dir, fixed = TRUE) || dir == ".."){
     cli::cli_abort(c(
     "{.arg dir} must be a single folder name without subfolders.",
     "x" = "You supplied {.val {dir}}.",

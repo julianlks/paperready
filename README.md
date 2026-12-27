@@ -128,6 +128,8 @@ store_table(my_table, "table2.tex", digits = 1, leading_zero = FALSE)
 \end{table}
 ```
 
+Data frames need no LaTeX packages, `booktabs` and `makecell` are recommended. Tables from `modelsummary()` need `tabularray` and `xcolor`.
+
 ## Help
 
 See `?paperready_setup`, `?store_plot` and `?store_table` for all options. Found a bug or missing something? Please open an [issue](https://github.com/julianlks/paperready/issues).
