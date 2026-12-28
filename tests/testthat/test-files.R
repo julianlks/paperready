@@ -75,3 +75,10 @@ test_that("the message about spaces is shown every time, even with hints = FALSE
   expect_no_message(store_table(example_data, "a/b_c.csv"))
   expect_no_message(store_table(example_data, "b c.csv", rm_spaces = FALSE))
 })
+
+test_that("a new version is announced with its path", {
+  local_project()
+  withr::local_options(paperready.hints = TRUE)
+  store_table(example_data, "a.csv")
+  expect_message(store_table(example_data, "a.csv", overwrite = FALSE), "new version stored in.*versions/a_")
+})
