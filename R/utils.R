@@ -176,8 +176,7 @@ check_name = function(name, type, rm_spaces, call = parent.frame()){
   # inform user if spaces were removed or replaced
   if (name != original){
     cli::cli_inform(c(
-      "!" = "Spaces in {.arg name} were removed or replaced with _: {.val {name}}.",
-      "i" = "If spaces should be kept, choose {.code rm_spaces = FALSE}."))
+      "!" = "Spaces in {.arg name} were removed or replaced with _: {.val {name}}."))
   }
 
   # add the default ending if none was specified
@@ -198,8 +197,7 @@ build_path = function(name, type, overwrite){
   # hint if a new subfolder is created
   if (subfolder != "." && !dir.exists(target) && identical(get_setting("hints"), TRUE)){
     cli::cli_inform(c(
-      "i" = "New subfolder created: {.path {target}}.",
-      "i" = "If this was not intended, remove {.val /} from {.arg name}."))
+      "i" = "New subfolder created: {.path {target}}."))
   }
 
   # create the dirs
@@ -227,8 +225,7 @@ build_path = function(name, type, overwrite){
 
     if (identical(get_setting("hints"), TRUE)){
       cli::cli_inform(c(
-        "i" = "A file with this name already exists and {.code overwrite = FALSE}.",
-        "i" = "The new version is stored in {.path {path}}."))
+        "i" = "File already exists, new version stored in {.path {path}}."))
     }
   }
 

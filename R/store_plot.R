@@ -92,9 +92,7 @@ store_plot = function(plot, name, width = 7, height = width / 1.618, export = ge
     cli::cli_abort(c(
       "{.arg plot} must be a ggplot or a recorded base R plot.",
       "x" = "{.code {plot_input}} is of class {.val {class(plot)}}.",
-      "i" = "For a ggplot, save it first: {.code my_plot = ggplot(...)}.",
-      "i" = "For a base R plot, draw it first, then save it: {.code my_plot = recordPlot()}.",
-      "i" = "Then pass it: {.code store_plot(my_plot, ...)}."))
+      "i" = "For a base R plot, draw it first and save it with {.code my_plot = recordPlot()}."))
   }
 
   # check if the recorded plot is empty (happens if R does not record plots, e.g. in scripts run with Rscript)
