@@ -1,6 +1,6 @@
 Package: paperready
 Title: A Consistent Export Framework for Plots and Tables
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R: 
     person(given = "Julian", family = "Bach", email =  "julianbach1@gmx.net", role = c("aut", "cre"))
 Description: Provides a consistent framework for exporting plots and tables. Settings are defined once and apply to every export: folders, previews and the handling of existing files, which can be kept with time-stamped versions. Supports 'ggplot2' and base R plots as well as data frames and formatted tables created with 'knitr', 'modelsummary' or 'stargazer'.
