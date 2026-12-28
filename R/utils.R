@@ -28,7 +28,7 @@ check_dir = function(call = parent.frame()){
   if (is.null(get_setting("dir"))){
     cli::cli_abort(c(
       "A folder must be chosen before files can be written.",
-      "i" = "Add {.code paperready_setup(\"results\")} at the top of your script. You can use any folder name.",
+      "i" = "Choose any folder name at the top of your script, e.g. {.code paperready_setup(\"results\")}.",
       "i" = "Use {.code export = FALSE} for a preview without files."),
       call = call)
   }
@@ -123,6 +123,15 @@ check_name = function(name, type, rm_spaces, call = parent.frame()){
 
   allowed = formats[[type]]
 
+  # remove spaces at the edges (start, end, next to / and before the ending), replace all others with _
+  original = name
+  if (is.character(name) && identical(rm_spaces, TRUE)){
+    name = gsub("^ +| +$", "", name)
+    name = gsub(" */ *", "/", name)
+    name = sub(" +([.][[:alnum:]]+)$", "\\1", name)
+    name = gsub(" ", "_", name, fixed = TRUE)
+  }
+
   # check if name is character (no NA_character_) of length 1, not empty, in right format, and is only stored in subfolders
   if (!is.character(name)){
     cli::cli_abort(c(
@@ -160,15 +169,14 @@ check_name = function(name, type, rm_spaces, call = parent.frame()){
     cli::cli_abort(c(
     "{.arg name} must be a relative path inside the {type}s folder.",
     "x" = "You supplied {.val {name}}.",
-    "i" = "Use {.val /} to create subfolders within {.path {folder}} i.e. {.val chapter1/{type}1}."),
+    "i" = "Use {.val /} to create subfolders within {.path {folder}}, e.g. {.val chapter1/{type}1{allowed[1]}}."),
     call = call)
   }
 
-  # replace spaces with _
-  if (grepl(" ", name, fixed = TRUE) && identical(rm_spaces, TRUE)){
-    name = gsub(" ", "_", name, fixed = TRUE)
+  # inform user if spaces were removed or replaced
+  if (name != original){
     cli::cli_inform(c(
-      "!" = "Spaces in {.arg name} were replaced with _: {.val {name}}.",
+      "!" = "Spaces in {.arg name} were removed or replaced with _: {.val {name}}.",
       "i" = "If spaces should be kept, choose {.code rm_spaces = FALSE}."),
       .frequency = "once", .frequency_id = "remove_spaces")
   }
@@ -393,7 +401,7 @@ table_type = function(table){
   }
 }
 
-# format of a finished table: "latex" or "html" (a tinytable can be exported as both)
+# format of a formatted table: "latex" or "html" (a tinytable can be exported as both)
 table_format = function(table, type){
   if (type == "kable"){
     attr(table, "format")
@@ -406,8 +414,8 @@ table_format = function(table, type){
   }
 }
 
-# LaTeX or HTML code of a finished table
-finished_table = function(table, type, format, escape){
+# LaTeX or HTML code of a formatted table
+formatted_table = function(table, type, format, escape){
 
   # modelsummary does not escape names such as gdp_growth, they would give an error in LaTeX
   escape_names = type == "tinytable" && format == "latex" && identical(escape, TRUE)
@@ -460,7 +468,7 @@ add_latex_commands = function(code){
 # complete HTML page around the table, needed for umlauts (and for the horizontal lines if add_lines = TRUE)
 html_page = function(table, add_lines){
 
-  # some finished tables are already a complete page
+  # some formatted tables are already a complete page
   if (any(grepl("<html", table, fixed = TRUE))){return(as.character(table))}
 
   style = c()

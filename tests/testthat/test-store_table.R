@@ -83,7 +83,7 @@ test_that("tinytable tables (modelsummary) are exported", {
   expect_error(store_table(tab, "a.csv"), "csv")
 })
 
-test_that("a hint names arguments without effect on finished tables", {
+test_that("a hint names arguments without effect on formatted tables", {
   local_project()
   withr::local_options(paperready.hints = TRUE)
   k = knitr::kable(example_data, format = "latex")
@@ -105,9 +105,9 @@ test_that("export = FALSE shows a preview and writes no file", {
 
 test_that("wrong inputs give an error", {
   local_project()
-  expect_error(store_table(stats::lm(mpg ~ hp, mtcars), "a"), "finished table")
+  expect_error(store_table(stats::lm(mpg ~ hp, mtcars), "a"), "formatted table")
   expect_error(store_table(example_data[0, ], "a"), "at least one row")
-  expect_error(store_table("text", "a"), "finished table")
+  expect_error(store_table("text", "a"), "formatted table")
   nested = data.frame(a = 1:2)
   nested$b = list(1, 2:3)
   expect_error(store_table(nested, "a"), "single value")
@@ -138,7 +138,7 @@ test_that("special characters are escaped outside of formulas and commands", {
 
   # text in the LaTeX file for a text in a tinytable
   escaped = function(text){
-    code = finished_table(tinytable::tt(data.frame(a = text, b = 1)), type = "tinytable", format = "latex", escape = TRUE)
+    code = formatted_table(tinytable::tt(data.frame(a = text, b = 1)), type = "tinytable", format = "latex", escape = TRUE)
     sub(" & 1 \\\\\\\\$", "", code[grep(" & 1 ", code, fixed = TRUE)])
   }
 
@@ -193,4 +193,22 @@ test_that("a clear error is shown if the file cannot be written", {
   local_project()
   dir.create(file.path("results", "tables", "a.tex"), recursive = TRUE)
   expect_error(store_table(data.frame(a = 1), "a"), "could not be stored")
+})
+
+test_that("escape only has an effect on tinytable tables in LaTeX", {
+  skip_if_not_installed("tinytable")
+  local_project()
+  withr::local_options(paperready.hints = TRUE)
+  tab = tinytable::tt(data.frame(a = "x_1"))
+  suppressMessages(store_table(tab, "a"))
+  expect_no_message(store_table(tab, "a", escape = FALSE))
+  expect_message(store_table(tab, "a.html", escape = FALSE), "escape.*has no effect")
+})
+
+test_that("the error for .csv names the formats that fit to the table", {
+  local_project()
+  expect_error(store_table(knitr::kable(example_data, "latex"), "a.csv"), "Use \".tex\" instead", fixed = TRUE)
+  expect_error(store_table(knitr::kable(example_data, "html"), "a.csv"), "Use \".html\" instead", fixed = TRUE)
+  skip_if_not_installed("tinytable")
+  expect_error(store_table(tinytable::tt(example_data), "a.csv"), "Use \".tex\" or \".html\" instead", fixed = TRUE)
 })

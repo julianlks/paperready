@@ -16,7 +16,7 @@ store_table(
 )
 }
 \arguments{
-\item{table}{A data frame or a finished table (see Details).}
+\item{table}{A data frame or a formatted table (see Details).}
 
 \item{name}{Name of the file. The ending (\code{.tex}, \code{.html} or \code{.csv}) sets the
 format, without an ending the table is stored as \code{.tex}. Use \code{/} to create
@@ -39,19 +39,20 @@ shown. The default is set in \code{\link[=paperready_setup]{paperready_setup()}}
 new version is stored (see below). The default is set in
 \code{\link[=paperready_setup]{paperready_setup()}}.}
 
-\item{rm_spaces}{If \code{TRUE}, spaces in \code{name} are replaced with \verb{_}.}
+\item{rm_spaces}{If \code{TRUE}, spaces in \code{name} are replaced with \verb{_}. Spaces at
+the start, at the end and next to \code{/} are removed.}
 }
 \value{
 No return value, called to store or show the table.
 }
 \description{
-Saves a data frame or a finished table as LaTeX, HTML or CSV file.
+Saves a data frame or a formatted table as LaTeX, HTML or CSV file.
 }
 \details{
 Only data frames and tibbles are formatted, using \code{digits}, \code{leading_zero}
-and \code{escape}. All other tables are already finished and exported unchanged.
-Only \code{escape} also works for tables from \code{modelsummary()}, where formulas such
-as \verb{$x_1$} are kept.
+and \code{escape}. All other tables are already formatted and exported unchanged.
+Only \code{escape} also works for \code{.tex} files of tables from \code{modelsummary()},
+where formulas such as \verb{$x_1$} are kept.
 
 Possible formats:
 \itemize{
@@ -73,7 +74,7 @@ The file contains only the table. Add title and label in your document:
 \\end\{table\}
 }\if{html}{\out{</div>}}
 
-If a finished table already has a title or label, use only \verb{\\input\{\}}.
+If a formatted table already has a title or label, use only \verb{\\input\{\}}.
 
 Use \verb{\\n} for a line break in a cell of a data frame.
 

@@ -48,3 +48,23 @@ test_that("wrong names give an error and write no file", {
   expect_error(store_table(example_data, "a\\b"), "relative path")
   expect_length(list.files(recursive = TRUE), 0)
 })
+
+test_that("the example in the error message has the right ending", {
+  skip_if_not_installed("ggplot2")
+  local_project()
+  expect_error(store_table(example_data, "../a"), "chapter1/table1.tex", fixed = TRUE)
+  expect_error(store_plot(ggplot2::ggplot(), "../a"), "chapter1/plot1.pdf", fixed = TRUE)
+})
+
+test_that("spaces at the edges are removed and all others are replaced", {
+  local_project()
+  cleaned = function(name) suppressMessages(check_name(name, type = "table", rm_spaces = TRUE))
+  expect_equal(cleaned("modelsummary  /my model"), "modelsummary/my_model.tex")
+  expect_equal(cleaned(" my chapter / my model "), "my_chapter/my_model.tex")
+  expect_equal(cleaned("my model .csv "), "my_model.csv")
+  expect_equal(cleaned("a/b.html"), "a/b.html")
+  expect_equal(check_name(" a / b ", type = "table", rm_spaces = FALSE), " a / b .tex")
+  expect_error(cleaned("  "), "empty")
+  expect_error(cleaned("a / "), "name of the file")
+  expect_error(cleaned(".. /a"), "relative path")
+})
