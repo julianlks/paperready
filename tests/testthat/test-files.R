@@ -68,3 +68,10 @@ test_that("spaces at the edges are removed and all others are replaced", {
   expect_error(cleaned("a / "), "name of the file")
   expect_error(cleaned(".. /a"), "relative path")
 })
+
+test_that("the message about spaces is shown every time, even with hints = FALSE", {
+  local_project()
+  for (i in 1:2){expect_message(store_table(example_data, "a / b c.csv"), "removed or replaced.*a/b_c")}
+  expect_no_message(store_table(example_data, "a/b_c.csv"))
+  expect_no_message(store_table(example_data, "b c.csv", rm_spaces = FALSE))
+})
