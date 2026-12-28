@@ -177,8 +177,7 @@ check_name = function(name, type, rm_spaces, call = parent.frame()){
   if (name != original){
     cli::cli_inform(c(
       "!" = "Spaces in {.arg name} were removed or replaced with _: {.val {name}}.",
-      "i" = "If spaces should be kept, choose {.code rm_spaces = FALSE}."),
-      .frequency = "once", .frequency_id = "remove_spaces")
+      "i" = "If spaces should be kept, choose {.code rm_spaces = FALSE}."))
   }
 
   # add the default ending if none was specified
