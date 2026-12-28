@@ -4,7 +4,8 @@ bibentry(
   bibtype = "Manual",
   title = "paperready: A Consistent Export Framework for Plots and Tables",
   author = person("Julian", "Bach"),
-  year = "2026",
+  # year of the CRAN release, 2026 for the version on GitHub
+  year = if (is.null(meta$`Date/Publication`)) "2026" else substr(meta$`Date/Publication`, 1, 4),
   note = paste("R package version", meta$Version),
   url = "https://github.com/julianlks/paperready"
 )
